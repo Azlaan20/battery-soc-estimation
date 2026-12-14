@@ -1,0 +1,97 @@
+{
+  "identification": {
+    "ocv_max_error_mv_10_to_95pct": 5.59,
+    "relaxation_fit_rmse_mv": 2.01,
+    "max_rel_error_pct": {
+      "R0": 6.6,
+      "R1": 12.2,
+      "tau1": 19.2,
+      "R2": 4.5,
+      "tau2": 2.7
+    }
+  },
+  "soc_fresh_cell": {
+    "Coulomb counting (start 65 %)": {
+      "rmse_pct": 31.883,
+      "max_abs_pct": 33.604,
+      "final_pct": -33.604,
+      "settling_time_2pct_s": null
+    },
+    "Coulomb counting (perfect start)": {
+      "rmse_pct": 2.12,
+      "max_abs_pct": 3.604,
+      "final_pct": -3.604,
+      "settling_time_2pct_s": null
+    },
+    "EKF": {
+      "rmse_pct": 0.132,
+      "max_abs_pct": 0.338,
+      "final_pct": 0.175,
+      "settling_time_2pct_s": 1.0,
+      "voltage_rmse_mv": 2.15,
+      "fraction_inside_3sigma": 1.0
+    },
+    "UKF": {
+      "rmse_pct": 0.132,
+      "max_abs_pct": 0.353,
+      "final_pct": 0.175,
+      "settling_time_2pct_s": 1.0
+    },
+    "Adaptive EKF (R scaling)": {
+      "rmse_pct": 0.1,
+      "max_abs_pct": 0.194,
+      "final_pct": 0.149,
+      "settling_time_2pct_s": 1.0,
+      "resistance_factor_end": 0.992,
+      "voltage_rmse_mv": 2.11,
+      "fraction_inside_3sigma": 1.0
+    }
+  },
+  "soc_aged_cell": {
+    "Coulomb counting (start 65 %)": {
+      "rmse_pct": 28.465,
+      "max_abs_pct": 30.013,
+      "final_pct": -27.171,
+      "settling_time_2pct_s": null
+    },
+    "Coulomb counting (perfect start)": {
+      "rmse_pct": 1.731,
+      "max_abs_pct": 2.872,
+      "final_pct": 2.829,
+      "settling_time_2pct_s": null
+    },
+    "EKF": {
+      "rmse_pct": 1.268,
+      "max_abs_pct": 3.428,
+      "final_pct": -1.25,
+      "settling_time_2pct_s": 17754.0,
+      "voltage_rmse_mv": 11.15,
+      "fraction_inside_3sigma": 0.105
+    },
+    "UKF": {
+      "rmse_pct": 1.316,
+      "max_abs_pct": 3.677,
+      "final_pct": -1.42,
+      "settling_time_2pct_s": 17837.0
+    },
+    "Adaptive EKF (R scaling)": {
+      "rmse_pct": 0.253,
+      "max_abs_pct": 0.465,
+      "final_pct": 0.344,
+      "settling_time_2pct_s": 1.0,
+      "resistance_factor_end": 1.518,
+      "voltage_rmse_mv": 2.21,
+      "fraction_inside_3sigma": 0.986
+    }
+  },
+  "initial_guess_sweep_error_after_30min_pct": {
+    "EKF": {
+      "max": 0.082,
+      "mean": 0.081
+    },
+    "UKF": {
+      "max": 0.082,
+      "mean": 0.081
+    }
+  }
+}
