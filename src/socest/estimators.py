@@ -3,6 +3,7 @@
 All estimators run on the *identified* model, never on the true cell
 parameters, and on sensor data with current-sensor bias and voltage noise.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -14,13 +15,16 @@ from .cell import CellParams
 
 @dataclass
 class Tuning:
-    q_soc: float = 1e-4          # per step; tuned so the 3-sigma band covers the error (see README)
-    q_v: float = 1e-4            # [V] per step, RC states
-    q_k: float = 2e-4            # random walk of the resistance factor (adaptive EKF)
-    r_v: float = 0.010           # [V] voltage noise + model error
+    q_soc: float = 1e-4  # per step; tuned so the 3-sigma band covers the error (see README)
+    q_v: float = 1e-4  # [V] per step, RC states
+    q_k: float = 2e-4  # random walk of the resistance factor (adaptive EKF)
+    r_v: float = 0.010  # [V] voltage noise + model error
+    r_rel: float = 0.0  # model error as a share of the overvoltage R0 i + v1 + v2 (measured cells: about 0.2)
     p0_soc: float = 0.3
     p0_v: float = 0.01
     p0_k: float = 0.3
+    q_c: float = 0.0  # random walk of the inverse capacity factor (capacity=True)
+    p0_c: float = 0.3
 
 
 def coulomb_counting(i_meas: np.ndarray, dt: float, z0: float, capacity_ah: float) -> np.ndarray:
@@ -28,28 +32,50 @@ def coulomb_counting(i_meas: np.ndarray, dt: float, z0: float, capacity_ah: floa
 
 
 class _ECMFilter:
-    """Shared model functions. State: [z, v1, v2] or [z, v1, v2, k] with adaptive=True,
-    where k scales R0, R1 and R2 together (resistance growth with ageing)."""
+    """Shared model functions. State: [z, v1, v2], with adaptive=True [z, v1, v2, k] and with capacity=True also c.
 
-    def __init__(self, p: CellParams, z0: float, dt: float, tuning: Tuning | None = None, adaptive=False):
-        self.p, self.dt, self.tu, self.adaptive = p, dt, tuning or Tuning(), adaptive
-        n = 4 if adaptive else 3
-        self.x = np.array([z0, 0.0, 0.0, 1.0][:n])
-        d = [self.tu.p0_soc, self.tu.p0_v, self.tu.p0_v, self.tu.p0_k][:n]
+    k scales R0, R1 and R2 together (resistance growth with ageing). c is the nominal capacity divided by the present
+    capacity; it is only observable over a large change of SOC.
+    """
+
+    def __init__(
+        self, p: CellParams, z0: float, dt: float, tuning: Tuning | None = None, adaptive=False, capacity=False
+    ):
+        if capacity and not adaptive:
+            raise ValueError("capacity=True needs adaptive=True: a lower capacity comes with a higher resistance")
+        self.p, self.dt, self.tu = p, dt, tuning or Tuning()
+        self.adaptive, self.capacity = adaptive, capacity
+        n = 3 + adaptive + capacity
+        self.x = np.array([z0, 0.0, 0.0, 1.0, 1.0][:n])
+        d = [self.tu.p0_soc, self.tu.p0_v, self.tu.p0_v, self.tu.p0_k, self.tu.p0_c][:n]
         self.P = np.diag(np.square(d))
-        q = [self.tu.q_soc, self.tu.q_v, self.tu.q_v, self.tu.q_k][:n]
+        q = [self.tu.q_soc, self.tu.q_v, self.tu.q_v, self.tu.q_k, self.tu.q_c][:n]
         self.Q = np.diag(np.square(q))
         self.R = self.tu.r_v**2
 
     def f(self, x, i):
         z, v1, v2 = x[0], x[1], x[2]
         k = x[3] if self.adaptive else 1.0
+        c = x[4] if self.capacity else 1.0
         _, r1, tau1, r2, tau2 = self.p.at(z)
         a1, a2 = np.exp(-self.dt / tau1), np.exp(-self.dt / tau2)
-        out = np.array([z - i * self.dt / (3600.0 * self.p.capacity_ah),
-                        a1 * v1 + k * r1 * (1 - a1) * i,
-                        a2 * v2 + k * r2 * (1 - a2) * i] + ([k] if self.adaptive else []))
-        return out
+        head = [z - c * i * self.dt / (3600.0 * self.p.capacity_ah)]
+        head += [a1 * v1 + k * r1 * (1 - a1) * i, a2 * v2 + k * r2 * (1 - a2) * i]
+        return np.array(head + list(x[3:]))
+
+    def step(self, i_prev, i, v_meas):
+        """Predict with the last current, then correct with the present one. Returns the innovation and its variance."""
+        raise NotImplementedError
+
+    def correct(self, i, v_meas):
+        raise NotImplementedError
+
+    def noise(self, i):
+        """Variance of the voltage prediction error besides the state uncertainty."""
+        if self.tu.r_rel == 0.0:
+            return self.R
+        k = self.x[3] if self.adaptive else 1.0
+        return self.R + (self.tu.r_rel * (self.x[1] + self.x[2] + k * self.p.at(self.x[0])[0] * i)) ** 2
 
     def h(self, x, i):
         k = x[3] if self.adaptive else 1.0
@@ -68,6 +94,9 @@ class EKF(_ECMFilter):
             F[1, 3] = r1 * (1 - a1) * i
             F[2, 3] = r2 * (1 - a2) * i
             F[3, 3] = 1.0
+        if self.capacity:
+            F[0, 4] = -i * self.dt / (3600.0 * self.p.capacity_ah)
+            F[4, 4] = 1.0
         return F
 
     def _jac_h(self, x, i):
@@ -82,13 +111,18 @@ class EKF(_ECMFilter):
         F = self._jac_f(self.x, i_prev)
         self.x = self.f(self.x, i_prev)
         self.P = F @ self.P @ F.T + self.Q
+        return self.correct(i, v_meas)
+
+    def correct(self, i, v_meas):
+        """Measurement update alone, for example for the first sample."""
         H = self._jac_h(self.x, i)
-        S = float(H @ self.P @ H) + self.R
+        R = self.noise(i)
+        S = float(H @ self.P @ H) + R
         K = self.P @ H / S
         y = v_meas - self.h(self.x, i)
         self.x = self.x + K * y
         I_KH = np.eye(len(self.x)) - np.outer(K, H)
-        self.P = I_KH @ self.P @ I_KH.T + np.outer(K, K) * self.R
+        self.P = I_KH @ self.P @ I_KH.T + np.outer(K, K) * R
         self.x[0] = np.clip(self.x[0], -0.05, 1.05)
         return y, S
 
@@ -113,10 +147,14 @@ class UKF(_ECMFilter):
         self.x = X @ self.Wm
         D = X - self.x[:, None]
         self.P = (self.Wc * D) @ D.T + self.Q
+        return self.correct(i, v_meas)
+
+    def correct(self, i, v_meas):
+        """Measurement update alone, for example for the first sample."""
         X = self._sigma()
         Z = np.array([self.h(c, i) for c in X.T])
         zm = float(Z @ self.Wm)
-        S = float(self.Wc @ (Z - zm) ** 2) + self.R
+        S = float(self.Wc @ (Z - zm) ** 2) + self.noise(i)
         Pxz = (self.Wc * (X - self.x[:, None])) @ (Z - zm)
         K = Pxz / S
         y = v_meas - zm
@@ -136,7 +174,9 @@ class Run:
 
 def run(filt: _ECMFilter, i_meas: np.ndarray, v_meas: np.ndarray) -> Run:
     n = len(i_meas)
-    xs = np.zeros((n, len(filt.x))); sd = np.zeros_like(xs); inn = np.zeros(n)
+    xs = np.zeros((n, len(filt.x)))
+    sd = np.zeros_like(xs)
+    inn = np.zeros(n)
     # first sample: measurement update only
     for k in range(n):
         if k == 0:

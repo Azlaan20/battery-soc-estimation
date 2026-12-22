@@ -10,6 +10,7 @@ interpolated. The "true" cell used in simulations has a few deliberately
 nonlinear features (SOC-dependent R0 and time constants) that the identified
 model only captures approximately.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
@@ -25,7 +26,7 @@ OCV_V = np.array([3.00, 3.22, 3.36, 3.46, 3.57, 3.63, 3.68, 3.74, 3.82, 3.91, 3.
 @dataclass
 class CellParams:
     capacity_ah: float = 3.0
-    eta: float = 1.0                                   # coulombic efficiency
+    eta: float = 1.0  # coulombic efficiency
     soc_grid: np.ndarray = field(default_factory=lambda: np.linspace(0.0, 1.0, 11))
     r0: np.ndarray = field(default_factory=lambda: 0.022 + 0.018 * (1 - np.linspace(0, 1, 11)) ** 4)
     r1: np.ndarray = field(default_factory=lambda: 0.011 + 0.006 * (1 - np.linspace(0, 1, 11)) ** 3)
@@ -54,8 +55,9 @@ class CellParams:
     def aged(self, capacity_fade=0.10, resistance_growth=0.5) -> CellParams:
         """End-of-first-life style cell: less capacity, higher resistances."""
         k = 1.0 + resistance_growth
-        return replace(self, capacity_ah=self.capacity_ah * (1 - capacity_fade),
-                       r0=self.r0 * k, r1=self.r1 * k, r2=self.r2 * k)
+        return replace(
+            self, capacity_ah=self.capacity_ah * (1 - capacity_fade), r0=self.r0 * k, r1=self.r1 * k, r2=self.r2 * k
+        )
 
 
 def step(p: CellParams, z, v1, v2, i, dt):
@@ -76,7 +78,10 @@ def terminal_voltage(p: CellParams, z, v1, v2, i):
 def simulate(p: CellParams, current: np.ndarray, dt: float, z0: float):
     """Return (soc, v1, v2, voltage) arrays for a current profile."""
     n = len(current)
-    z = np.empty(n); v1 = np.empty(n); v2 = np.empty(n); v = np.empty(n)
+    z = np.empty(n)
+    v1 = np.empty(n)
+    v2 = np.empty(n)
+    v = np.empty(n)
     zk, a, b = z0, 0.0, 0.0
     for k in range(n):
         z[k], v1[k], v2[k] = zk, a, b

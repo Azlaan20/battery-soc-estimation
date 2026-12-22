@@ -39,7 +39,7 @@ def test_ocv_is_monotonic():
 
 
 def test_coulomb_counting_matches_model_soc():
-    i = np.full(3600, CELL.capacity_ah)            # 1 C for one hour
+    i = np.full(3600, CELL.capacity_ah)  # 1 C for one hour
     z, *_ = simulate(CELL, i, 1.0, 1.0)
     assert z[-1] == pytest.approx(1.0 - 3599 / 3600, abs=1e-9)
     assert coulomb_counting(i, 1.0, 1.0, CELL.capacity_ah)[-1] == pytest.approx(z[-1])
@@ -57,9 +57,9 @@ def test_identification_recovers_parameters(identified):
     for z in (0.3, 0.6, 0.9):
         true = CELL.at(z)
         est = identified.at(z)
-        assert est[0] == pytest.approx(true[0], rel=0.08)          # R0
-        assert est[3] == pytest.approx(true[3], rel=0.10)          # R2
-        assert est[4] == pytest.approx(true[4], rel=0.10)          # tau2
+        assert est[0] == pytest.approx(true[0], rel=0.08)  # R0
+        assert est[3] == pytest.approx(true[3], rel=0.10)  # R2
+        assert est[4] == pytest.approx(true[4], rel=0.10)  # tau2
     zz = np.linspace(0.15, 0.95, 50)
     assert np.max(np.abs(identified.ocv(zz) - CELL.ocv(zz))) < 0.01
 
