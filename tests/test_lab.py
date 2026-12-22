@@ -1,5 +1,8 @@
 """Readers, identification and estimators on measured data (extract of the LG dataset) and on made-up files."""
 
+import io
+import zipfile
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
@@ -8,9 +11,9 @@ from scipy.io import savemat
 
 from socest import EKF, UKF, CellParams, Tuning, simulate
 from socest.ageing import charge_between, identify_constant_current, update_capacity, with_capacity
-from socest.datasets import CellRecord, LGArchive, OxfordDataset, resample
+from socest.datasets import CellRecord, LGArchive, OxfordDataset, PanasonicArchive, resample
 from socest.datasets.lg import read_meas
-from socest.identify_lab import identify_pulses, ocv_from_slow_cycle, to_params
+from socest.identify_lab import identify_pulses, ocv_from_slow_cycle, refine_on_cycles, to_params
 from socest.lab import SensorFault, open_loop_voltage, run_lab, soc_metrics
 from socest.thermal import ThermalModel
 
@@ -241,3 +244,150 @@ def test_metrics_and_faults():
     assert np.allclose(s.current, 2.1) and np.allclose(s.voltage, 3.7) and np.allclose(s.temperature, 30)
     with pytest.raises(ValueError, match="step"):
         run_lab(EKF(CellParams(), 0.5, 2.0), r)
+
+
+# ---------------------------------------------------------------- load-dependent resistance (second protocol)
+
+
+def load_cell(i0=4.0):
+    n = 11
+    tab = {"tau1": 12.0, "tau2": 250.0, "r0": 0.05, "r1": 0.03, "r2": 0.03}
+    return CellParams(**{k: np.full(n, x) for k, x in tab.items()}, i0=i0)
+
+
+def test_drive_is_linear_for_small_and_flat_for_large_currents():
+    p = load_cell(4.0)
+    assert CellParams().drive(7.0) == 7.0
+    assert p.drive(0.01) == pytest.approx(0.01, rel=1e-4)
+    assert p.drive(-8.0) == -p.drive(8.0) and p.drive(16.0) < 0.6 * 16.0
+
+
+def test_pulses_of_different_size_reveal_the_load_dependence():
+    p = load_cell(4.0)
+    parts = []
+    for _ in range(4):
+        for c in (0.5, 2.0, 6.0, 12.0):
+            parts += [np.full(20, c), np.zeros(600)]
+        parts += [np.full(1440, 1.5), np.zeros(7200)]
+    i = np.concatenate([np.zeros(60), *parts])
+    _, _, _, v = simulate(p, i, 0.5, 1.0)
+    v[2000:2060] = np.nan  # a hole in the log must not matter
+    z = np.linspace(0, 1, 201)
+    levels = identify_pulses(record(i, v, 0.5), z, p.ocv(z), p.capacity_ah, i0_grid=(2.0, 4.0, 8.0, np.inf))
+    assert {q.i0 for q in levels} == {4.0} and levels[1].r0 == pytest.approx(0.05, rel=0.03)
+    assert to_params(levels, np.array([0.3, 0.9]), z, p.ocv(z), p.capacity_ah).i0 == 4.0
+
+
+def test_joint_fit_corrects_the_resistances_of_a_cell_that_warms_up():
+    cold, warm = load_cell(3.0), load_cell(9.0)
+    cold = replace(cold, r0=3 * cold.r0)
+    true = ThermalModel(np.array([-20.0, 0.0]), [cold, warm])
+    i = np.repeat(np.random.default_rng(3).uniform(-1.0, 7.0, 600), 5)
+    n = len(i)
+    recs = []
+    for t0 in (-20.0, -8.0):
+        r = record(i, np.zeros(n))
+        r.temperature = t0 + np.linspace(0, 12, n)
+        r.voltage = open_loop_voltage(r, r.soc(cold.capacity_ah), true)
+        recs.append(r)
+    wrong = [replace(p, r0=p.r0 / 1.3, i0=np.inf) for p in (cold, warm)]
+    start = ThermalModel(true.temperatures, wrong)
+    fitted, info = refine_on_cycles(start, recs, [cold.capacity_ah] * 2)
+
+    def rmse(m):
+        return np.sqrt(np.mean([(r.voltage - open_loop_voltage(r, r.soc(cold.capacity_ah), m)) ** 2 for r in recs]))
+
+    assert rmse(fitted) < 0.006 < 0.25 * rmse(start)
+    assert info["i0"][0] < info["i0"][1]
+
+
+def test_discharge_branch_as_open_circuit_voltage(lg):
+    r = lg.load(25, "C20DisCh", 10.0)
+    _, mean, info = ocv_from_slow_cycle(r)
+    _, low, _ = ocv_from_slow_cycle(r, discharge_share=1.0)
+    assert np.median(mean - low) == pytest.approx(info["half_gap_mv"] / 1e3, rel=0.2)
+
+
+@pytest.mark.parametrize("cls", [EKF, UKF])
+def test_filters_use_the_load_dependence(cls):
+    p = load_cell(4.0)
+    i = np.repeat(np.random.default_rng(4).uniform(-1.0, 8.0, 500), 5)
+    _, _, _, v = simulate(p, i, 1.0, 1.0)
+    seen = record(i, v)
+    ref = seen.soc(p.capacity_ah)
+    good = soc_metrics(seen.t, run_lab(cls(p, 0.8, 1.0, SETTINGS), seen).soc, ref)["rmse_pp"]
+    linear = replace(p, i0=np.inf)
+    assert good < 1.0 < soc_metrics(seen.t, run_lab(cls(linear, 0.8, 1.0, SETTINGS), seen).soc, ref)["rmse_pp"]
+
+
+def test_jacobians_with_load_dependence_match_differences():
+    f = EKF(load_cell(4.0), 0.6, 1.0, SETTINGS, adaptive=True)
+    x, i, h = np.array([0.55, 0.02, 0.03, 1.1]), 9.0, 1e-6
+    f.x = x.copy()
+    F, H = f._jac_f(x, i), f._jac_h(x, i)
+    for k in range(4):
+        d = np.eye(4)[k] * h
+        assert np.allclose(F[1:3, k], ((f.f(x + d, i) - f.f(x - d, i)) / (2 * h))[1:3], atol=1e-6)
+        if k:  # the slope over SOC neglects the change of the resistance
+            assert H[k] == pytest.approx(float(f.h(x + d, i) - f.h(x - d, i)) / (2 * h), rel=1e-5)
+
+
+def test_thermal_model_keeps_the_load_dependence():
+    m = ThermalModel(np.array([0.0, 20.0]), [load_cell(2.0), load_cell(8.0)])
+    assert m.at(10.0).i0 == pytest.approx(4.0)
+    assert ThermalModel.from_dict(m.to_dict()).at(10.0).i0 == pytest.approx(4.0)
+
+
+def panasonic_zip(path, stamp="3/11/2017 8:00:00 AM", leak=0.0):
+    """Made-up numbers in the layout of the published archive: pulses and discharge steps in two files."""
+
+    def mat(start, t, i, ah):
+        t, i = np.array(t, float), np.array(i, float)
+        cols = {"Time": t, "Current": i, "Voltage": 3.9 + 0.02 * i, "Ah": np.array(ah, float)}
+        b = io.BytesIO()
+        savemat(
+            b, {"meas": {**cols, "Battery_Temp_degC": 0 * t + 25, "TimeStamp": np.array([start] * 2, dtype=object)}}
+        )
+        return b.getvalue()
+
+    t = np.concatenate([np.arange(0, 101.0), np.arange(1000.0, 1100.0)])
+    i = np.where((t > 9.5) & (t < 20.5), -5.0, 0.0)
+    q0 = np.cumsum(i) / 3600
+    step_t = [160.0, *range(161, 701), 1000.0 - 1]  # logged after the first minute, hole of 5 minutes at the end
+    step_i = [-1.0] * 541 + [0.0]
+    step_q = [q0[100] - (x - 100) / 3600 for x in step_t[:-1]] + [q0[100] - 600 / 3600 - leak]
+    q = np.where(t < 500, q0, q0 + step_q[-1] - q0[100])
+    folder = "Panasonic 18650PF Data/25degC/5 pulse disch/"
+    with zipfile.ZipFile(path, "w") as z:
+        z.writestr(folder + "03-11-17_08.00 25degC_5Pulse_HPPC_Pan18650PF.mat", mat(stamp, t, i, q))
+        z.writestr(
+            folder + "03-11-17_08.02 3390_dis5_10p.mat",
+            mat("3/11/2017 8:02:00 AM", np.array(step_t) - 120, step_i, step_q),
+        )
+        z.writestr(
+            "Panasonic 18650PF Data/-10degC/Drive Cycles/06-07-17_08.39 n10degC_US06_Pan18650PF.mat",
+            mat(stamp, t[:90], i[:90], q[:90]),
+        )
+        z.writestr(
+            "Panasonic 18650PF Data/25degC/C20/05-08-17_13.26 C20 OCV Test_C20_25dC.mat",
+            mat(stamp, np.append(t[:90], 9000.0), np.append(i[:90], 0.0), np.append(q[:90], q[89])),
+        )
+    return path
+
+
+def test_panasonic_reader_joins_the_pulse_test(tmp_path):
+    a = PanasonicArchive(panasonic_zip(tmp_path / "p.zip"))
+    assert "HPPC" in a.tests(25) and a.tests(-10) == ["US06"]
+    r = a.load(25, "HPPC", 1.0)
+    assert np.sum(r.current) / 3600 == pytest.approx(r.discharged_ah[-1], abs=0.003)
+    hole = (r.t > 105) & (r.t < 155)
+    assert np.isnan(r.voltage[hole]).all() and np.allclose(r.current[hole], 1.0, atol=0.02)
+    assert np.allclose(r.current[(r.t > 710) & (r.t < 990)], 0.0, atol=0.02)
+    assert a.load(-10, "US06").current.max() == pytest.approx(5.0)
+    assert a.load(25, "C20DisCh").t[-1] < 100  # the pause after the charge is cut off
+    with pytest.raises(KeyError, match="available"):
+        a.load(0, "US06")
+    with pytest.raises(ValueError, match="does not explain"):
+        PanasonicArchive(panasonic_zip(tmp_path / "q.zip", leak=0.05)).load(25, "HPPC")
+    with pytest.raises(FileNotFoundError, match="download"):
+        PanasonicArchive(tmp_path / "missing.zip")

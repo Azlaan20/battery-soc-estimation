@@ -60,7 +60,8 @@ class _ECMFilter:
         _, r1, tau1, r2, tau2 = self.p.at(z)
         a1, a2 = np.exp(-self.dt / tau1), np.exp(-self.dt / tau2)
         head = [z - c * i * self.dt / (3600.0 * self.p.capacity_ah)]
-        head += [a1 * v1 + k * r1 * (1 - a1) * i, a2 * v2 + k * r2 * (1 - a2) * i]
+        u = self.p.drive(i)
+        head += [a1 * v1 + k * r1 * (1 - a1) * u, a2 * v2 + k * r2 * (1 - a2) * u]
         return np.array(head + list(x[3:]))
 
     def step(self, i_prev, i, v_meas):
@@ -75,11 +76,11 @@ class _ECMFilter:
         if self.tu.r_rel == 0.0:
             return self.R
         k = self.x[3] if self.adaptive else 1.0
-        return self.R + (self.tu.r_rel * (self.x[1] + self.x[2] + k * self.p.at(self.x[0])[0] * i)) ** 2
+        return self.R + (self.tu.r_rel * (self.x[1] + self.x[2] + k * self.p.at(self.x[0])[0] * self.p.drive(i))) ** 2
 
     def h(self, x, i):
         k = x[3] if self.adaptive else 1.0
-        return float(self.p.ocv(x[0]) - x[1] - x[2] - k * self.p.at(x[0])[0] * i)
+        return float(self.p.ocv(x[0]) - x[1] - x[2] - k * self.p.at(x[0])[0] * self.p.drive(i))
 
 
 class EKF(_ECMFilter):
@@ -91,8 +92,9 @@ class EKF(_ECMFilter):
         F[0, 0] = 1.0
         F[1, 1], F[2, 2] = a1, a2
         if self.adaptive:
-            F[1, 3] = r1 * (1 - a1) * i
-            F[2, 3] = r2 * (1 - a2) * i
+            u = self.p.drive(i)
+            F[1, 3] = r1 * (1 - a1) * u
+            F[2, 3] = r2 * (1 - a2) * u
             F[3, 3] = 1.0
         if self.capacity:
             F[0, 4] = -i * self.dt / (3600.0 * self.p.capacity_ah)
@@ -104,7 +106,7 @@ class EKF(_ECMFilter):
         H[0] = float(self.p.docv(x[0]))
         H[1] = H[2] = -1.0
         if self.adaptive:
-            H[3] = -self.p.at(x[0])[0] * i
+            H[3] = -self.p.at(x[0])[0] * self.p.drive(i)
         return H
 
     def step(self, i_prev, i, v_meas):

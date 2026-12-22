@@ -42,14 +42,16 @@ class ThermalModel:
             w = 0.0 if i == j else (x - t[i]) / (t[j] - t[i])
             a, b = self.sets[i], self.sets[j]
             tab = {n: np.exp((1 - w) * np.log(getattr(a, n)) + w * np.log(getattr(b, n))) for n in TABLES}
+            i0 = a.i0 if a.i0 == b.i0 else a.i0 ** (1 - w) * b.i0**w
             self._cache[key] = CellParams(
-                capacity_ah=a.capacity_ah, soc_grid=a.soc_grid, ocv_soc=a.ocv_soc, ocv_v=a.ocv_v, **tab
+                capacity_ah=a.capacity_ah, soc_grid=a.soc_grid, ocv_soc=a.ocv_soc, ocv_v=a.ocv_v, i0=i0, **tab
             )
         return self._cache[key]
 
     def to_dict(self) -> dict:
         s = self.sets[0]
-        return {
+        load = {} if all(np.isinf(p.i0) for p in self.sets) else {"i0": [p.i0 for p in self.sets]}
+        return load | {
             "capacity_ah": s.capacity_ah,
             "ocv_soc": s.ocv_soc.tolist(),
             "ocv_v": s.ocv_v.tolist(),
@@ -63,7 +65,7 @@ class ThermalModel:
         common: dict[str, Any] = {k: np.array(d[k], float) for k in ("ocv_soc", "ocv_v", "soc_grid")}
         common["capacity_ah"] = float(d["capacity_ah"])
         sets = [
-            replace(CellParams(**common), **{n: np.array(t[n], float) for n in TABLES})  # type: ignore[arg-type]
-            for t in d["tables"]
+            replace(CellParams(**common), **{n: np.array(t[n], float) for n in TABLES}, i0=i0)  # type: ignore[arg-type]
+            for t, i0 in zip(d["tables"], d.get("i0", [float("inf")] * len(d["tables"])))
         ]
         return cls(np.array(d["temperatures"], float), sets)

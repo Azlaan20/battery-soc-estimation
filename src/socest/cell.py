@@ -35,6 +35,7 @@ class CellParams:
     tau2: np.ndarray = field(default_factory=lambda: 180.0 - 60.0 * np.linspace(0, 1, 11))
     ocv_soc: np.ndarray = field(default_factory=lambda: OCV_SOC.copy())
     ocv_v: np.ndarray = field(default_factory=lambda: OCV_V.copy())
+    i0: float = float("inf")  # [A] current above which the resistances fall. Infinite: no load dependence
 
     def __post_init__(self):
         self._ocv = PchipInterpolator(self.ocv_soc, self.ocv_v, extrapolate=True)
@@ -52,6 +53,13 @@ class CellParams:
         zc = np.clip(z, g[0], g[-1])
         return tuple(np.interp(zc, g, tab) for tab in (self.r0, self.r1, self.tau1, self.r2, self.tau2))
 
+    def drive(self, i):
+        """Current as the resistances see it: i0 asinh(i / i0), so a resistance R acts like R asinh(x) / x at x = i / i0.
+
+        This is the shape of the Butler-Volmer equation with symmetric transfer coefficients. For small currents it is i.
+        """
+        return i if np.isinf(self.i0) else self.i0 * np.arcsinh(i / self.i0)
+
     def aged(self, capacity_fade=0.10, resistance_growth=0.5) -> CellParams:
         """End-of-first-life style cell: less capacity, higher resistances."""
         k = 1.0 + resistance_growth
@@ -64,15 +72,16 @@ def step(p: CellParams, z, v1, v2, i, dt):
     """Exact discretisation of the RC branches for a zero-order-hold current."""
     _, r1, tau1, r2, tau2 = p.at(z)
     a1, a2 = np.exp(-dt / tau1), np.exp(-dt / tau2)
+    u = p.drive(i)
     z_new = z - p.eta * i * dt / (3600.0 * p.capacity_ah)
-    v1_new = a1 * v1 + r1 * (1 - a1) * i
-    v2_new = a2 * v2 + r2 * (1 - a2) * i
+    v1_new = a1 * v1 + r1 * (1 - a1) * u
+    v2_new = a2 * v2 + r2 * (1 - a2) * u
     return z_new, v1_new, v2_new
 
 
 def terminal_voltage(p: CellParams, z, v1, v2, i):
     r0 = p.at(z)[0]
-    return p.ocv(z) - v1 - v2 - r0 * i
+    return p.ocv(z) - v1 - v2 - r0 * p.drive(i)
 
 
 def simulate(p: CellParams, current: np.ndarray, dt: float, z0: float):
