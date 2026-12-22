@@ -22,7 +22,7 @@ import numpy as np
 
 from socest import EKF, UKF, Tuning, coulomb_counting
 from socest.datasets import LGArchive
-from socest.identify_lab import identify_pulses, ocv_from_slow_cycle, to_params
+from socest.identify_lab import identify_pulses, ocv_from_slow_cycle, refine_on_cycles, to_params
 from socest.lab import SensorFault, open_loop_voltage, run_lab, soc_metrics
 from socest.thermal import ThermalModel
 
@@ -43,31 +43,44 @@ def archive() -> LGArchive:
 
 
 def identify_one(args):
-    temperature, dt, soc, ocv, capacity = args
-    rec = archive().load(temperature, "HPPC", dt)
-    return float(np.median(rec.temperature)), identify_pulses(rec, soc, ocv, capacity)
+    temperature, c, soc, ocv, capacity = args
+    rec = archive().load(temperature, "HPPC", c["pulse_dt_s"])
+    levels = identify_pulses(rec, soc, ocv, capacity)
+    return float(np.median(rec.temperature)), levels, to_params(levels, np.array(c["soc_grid"]), soc, ocv, capacity)
+
+
+def load_one(args):
+    return archive().load(*args)
 
 
 def identify(conf: dict, pool) -> tuple[ThermalModel, dict]:
-    c = conf["identification"]
-    soc, ocv, info = ocv_from_slow_cycle(archive().load(*c["ocv_test"], 10.0))
+    c, known = conf["identification"], conf.get("capacity_ah", {})
+    soc, ocv, info = ocv_from_slow_cycle(
+        archive().load(*c["ocv_test"], 10.0), discharge_share=c.get("ocv_discharge_share", 0.5)
+    )
     q = info["discharge_ah"]
+    q0 = max(known.values(), default=q)
     temps, sets, report = [], [], {}
-    for t, (measured, levels) in zip(
-        c["pulse_temperatures"],
-        pool.map(identify_one, [(t, c["pulse_dt_s"], soc, ocv, q) for t in c["pulse_temperatures"]]),
-    ):
+    chamber = c["pulse_temperatures"]
+    jobs = [(t, c, soc, ocv, known.get(str(t), q)) for t in chamber]
+    for t, (measured, levels, params) in zip(chamber, pool.map(identify_one, jobs)):
         temps.append(measured)
-        sets.append(to_params(levels, np.array(c["soc_grid"]), soc, ocv, q))
-        report[str(t)] = [{k: round(float(v), 6) for k, v in vars(p).items()} for p in levels]
-    return ThermalModel(np.array(temps), sets), {"slow_cycle": info, "pulse_levels": report}
+        sets.append(replace(params, capacity_ah=q0))
+        report[str(t)] = [{k: round(float(v), 6) for k, v in vars(p).items() if np.isfinite(v)} for p in levels]
+    model, out = ThermalModel(np.array(temps), sets), {"slow_cycle": info, "pulse_levels": report}
+    if "refine_on_cycles" in c:  # second protocol
+        cases = [(t, n, conf["dt_s"]) for t in chamber for n in c["refine_on_cycles"]]
+        records = list(pool.map(load_one, cases))
+        model, out["refined_on_cycles"] = refine_on_cycles(model, records, [known.get(str(t), q) for t, _, _ in cases])
+    return model, out
 
 
 def run_case(args) -> list[dict]:
     group, temperature, cycle, conf, model_dict = args
     model = ThermalModel.from_dict(model_dict)
     rec = archive().load(temperature, cycle, conf["dt_s"])
-    q = model.sets[0].capacity_ah
+    q = conf.get("capacity_ah", {}).get(str(temperature), model.sets[0].capacity_ah)
+    model = ThermalModel(model.temperatures, [replace(s, capacity_ah=q) for s in model.sets])
     ref = rec.soc(q)
     base = {"group": group, "temperature": temperature, "cycle": cycle}
     volt = 1e3 * (rec.voltage - open_loop_voltage(rec, ref, model))
@@ -138,6 +151,23 @@ def summarise(rows: list[dict]) -> dict:
     return out
 
 
+def show(summary: dict) -> None:
+    for g, scenarios in summary.items():
+        for s, ests in scenarios.items():
+            for e, m in ests.items():
+                keys = (
+                    "rmse_pp",
+                    "rmse_pp_worst",
+                    "mae_pp",
+                    "max_pp_worst",
+                    "coverage95",
+                    "voltage_rmse_mv",
+                    "step_us_median",
+                )
+                print(g, s, e, {k: round(m[k], 2) for k in keys if k in m}, end=" ")
+                print({k: round(v, 2) for k, v in m.get("rmse_pp_by_temperature", {}).items()})
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data-dir", type=Path, default=ROOT / "data" / "lg")
@@ -164,20 +194,7 @@ def main() -> None:
     if a.out:
         a.out.parent.mkdir(parents=True, exist_ok=True)
         a.out.write_text(json.dumps(res, indent=1).replace("Infinity", "null") + "\n", newline="\n")
-    for g, scenarios in res["summary"].items():
-        for s, ests in scenarios.items():
-            for e, m in ests.items():
-                keys = (
-                    "rmse_pp",
-                    "rmse_pp_worst",
-                    "mae_pp",
-                    "max_pp_worst",
-                    "coverage95",
-                    "voltage_rmse_mv",
-                    "step_us_median",
-                )
-                print(g, s, e, {k: round(m[k], 2) for k in keys if k in m}, end=" ")
-                print({k: round(v, 2) for k, v in m.get("rmse_pp_by_temperature", {}).items()})
+    show(res["summary"])
 
 
 if __name__ == "__main__":

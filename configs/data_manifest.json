@@ -16,5 +16,14 @@
     "bytes": 266164290,
     "sha256": "a8f0b928f4ea77d7ba98b97194b78cc77336f2338fee8b57573d043f0cf26781",
     "downloaded": "2026-12-22"
+  },
+  "panasonic": {
+    "title": "Panasonic 18650PF Li-ion Battery Data, V1, doi:10.17632/wykht8y7tg.1",
+    "licence": "CC BY 4.0",
+    "url": "https://data.mendeley.com/public-api/zip/wykht8y7tg/download/1",
+    "file": "wykht8y7tg-1.zip",
+    "bytes": 190413325,
+    "sha256": "0098dc90cfb645beb7a1daff1d9721f7eebfa85dca272e5f6adb6e6ca46c14d8",
+    "downloaded": "2026-12-22"
   }
 }

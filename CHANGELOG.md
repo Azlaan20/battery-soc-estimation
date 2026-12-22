@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.3.0 (December 2026)
+
+### Added
+- Resistance that falls with current, and one joint fit to driving profiles at all temperatures. The old model is the default and gives the old results exactly
+- Reader for the Panasonic 18650PF data, second protocol with a fingerprint of code and settings, one held-out score, comparison with the old model
+- Script that checks the criteria and gives intervals
+
+### Result
+- On a new cell the plain EKF meets 8 of 9 criteria. Missed: coverage with sensor errors (0.86 instead of 0.90). The first result on the LG cell (0 of 8) stays as it is
+
 ## 0.2.1 (December 2026)
 
 ### Security

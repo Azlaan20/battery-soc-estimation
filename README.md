@@ -14,7 +14,26 @@ The full workflow a battery-management-system engineer follows, end to end:
 
 **New in 0.2:** the same filters run on recorded laboratory data of real cells: drive cycles from -20 to 40 °C and eight cells over their whole life. The simulation had looked much better than that.
 
+**New in 0.3:** a better model, scored on a second cell it had never seen.
+
 ## Results on measured cells
+
+**Second test (Panasonic 18650PF, 35 held-out drive cycles, scored once):**
+
+| Plain EKF | Result | Limit | |
+|---|---|---|---|
+| mean SOC RMSE, -10 to 25 °C | **0.96 pp** | 1.5 pp | met |
+| with sensor errors and a wrong start | **1.55 pp**, worst cycle 3.6 | 2.0 pp, 4.0 | met |
+| at -20 °C | **1.8 pp** | 2.5 pp | met |
+| 95 % band with sensor errors holds | **86 %** | 90 % | **missed** |
+
+8 of 9 criteria are met. The model now has a resistance that falls with current and is fitted to two driving profiles per temperature. On the same cycles the old model gives 1.60 pp, so the change is worth 0.64 pp (95 % interval 0.34 to 0.93). It is one cell, and its reference can be off by up to 3 pp at the end of a cycle ([protocol](docs/PROTOCOL_V2.md), [evaluation](docs/EVALUATION.md#8-second-protocol-panasonic-18650pf-35-held-out-cycles)).
+
+<p align="center"><img src="docs/figures/measured/panasonic.png" width="820"></p>
+
+*Each point is one held-out drive cycle, bars are means. Data: Panasonic 18650PF Li-ion Battery Data, P. Kollmeyer, [doi:10.17632/wykht8y7tg.1](https://doi.org/10.17632/wykht8y7tg.1), CC BY 4.0.*
+
+**First test (LG and Oxford cells, old model):**
 
 Splits and limits were committed before scoring ([protocol](docs/PROTOCOL.md)). Each held-out set was scored once. SOC itself is never measured, the reference is counted charge (uncertainty about 1 percentage point). Details: [evaluation](docs/EVALUATION.md).
 
@@ -32,8 +51,8 @@ Splits and limits were committed before scoring ([protocol](docs/PROTOCOL.md)). 
 | **capacity updated from part of a slow discharge** | **0.6 pp** (limit 1.5) |
 | resistance estimated online | 5.2 pp, worse than doing nothing |
 
-- **All eight limits for the plain EKF on the LG cell were missed.** Cold and high load are the problem: the model overestimates the voltage drop.
-- **The adaptive EKF is recommended for changing load,** by a rule that was fixed before the test. At constant current it fails, because resistance and SOC look the same.
+- **All eight limits for the plain EKF on the LG cell were missed.** Cold and high load were the problem: the old model overestimates the voltage drop. This result stays, the new model does not replace it.
+- **With the old model the adaptive EKF is recommended for changing load,** by a rule that was fixed before the test. At constant current it fails, because resistance and SOC look the same.
 - **Temperature must be in the model.** Without it, the error at -10 °C is 13 pp.
 
 <p align="center"><img src="docs/figures/measured/temperature.png" width="820"></p>
@@ -121,10 +140,10 @@ The peak cell current is ±2.4 C.
 git clone https://github.com/Azlaan20/battery-soc-estimation.git
 cd battery-soc-estimation
 pip install -e ".[dev]"
-pytest -q                                   # 23 tests, ~40 s, with an extract of the measured data
+pytest -q                                   # ~2 min, with an extract of the measured data
 python scripts/run_experiments.py           # simulation: all figures + results.json (~30 s)
 
-python scripts/download_data.py             # 470 MB, two public datasets, checked with SHA-256
+python scripts/download_data.py             # 660 MB, three public datasets, checked with SHA-256
 python scripts/run_lg_benchmark.py --split heldout --out out/lg.json
 python scripts/run_oxford_benchmark.py --split heldout --out out/oxford.json
 ```
@@ -144,8 +163,8 @@ print(est.x[-1])    # [SOC, v1, v2, resistance factor]
 
 ## Limitations and next steps
 
-- One LG cell and one Oxford cell type. No drive cycles on aged cells, no LFP, no packs.
-- No hysteresis and no load-dependent resistance. The second one is the likely reason for the errors at cold and high load, and the obvious next step. It needs new data for an unbiased score.
+- One LG cell, one Panasonic cell and one Oxford cell type. No LFP, no packs.
+- No hysteresis. No state for a sensor offset, which is why the filter is too sure of itself when the sensors are off.
 - The sensor errors in the measured-data tests were added by calculation.
 - Offline research code, not for use in a battery management system.
 - No independent person has reviewed the protocol or the interpretation yet.

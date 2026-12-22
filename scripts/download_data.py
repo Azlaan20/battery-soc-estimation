@@ -1,6 +1,6 @@
-"""Download the two battery datasets and check them against configs/data_manifest.json.
+"""Download the battery datasets and check them against configs/data_manifest.json.
 
-python scripts/download_data.py --data-dir data [--only lg oxford] [--verify-only]
+python scripts/download_data.py --data-dir data [--only lg oxford panasonic] [--verify-only]
 """
 
 from __future__ import annotations

@@ -74,10 +74,11 @@ def open_loop_voltage(rec: CellRecord, soc: np.ndarray, params: CellParams | The
     for k, (z, i, temp) in enumerate(zip(soc, rec.current, rec.temperature)):
         p = params.at(temp) if isinstance(params, ThermalModel) else params
         r0, r1, tau1, r2, tau2 = p.at(z)
-        out[k] = p.ocv(z) - v1 - v2 - r0 * i
+        u = p.drive(i)
+        out[k] = p.ocv(z) - v1 - v2 - r0 * u
         a1, a2 = np.exp(-rec.dt / tau1), np.exp(-rec.dt / tau2)
-        v1 = a1 * v1 + r1 * (1 - a1) * i
-        v2 = a2 * v2 + r2 * (1 - a2) * i
+        v1 = a1 * v1 + r1 * (1 - a1) * u
+        v2 = a2 * v2 + r2 * (1 - a2) * u
     return out
 
 
