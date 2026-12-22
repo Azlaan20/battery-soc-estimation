@@ -129,5 +129,42 @@ Median per step in Python on a laptop while eleven processes ran: EKF 0.25 ms, a
 - Real sensor errors: all of them were added by calculation
 - Accuracy better than about 1 pp, because of the reference
 
-The held-out data have been seen now. A model with load-dependent resistance would be the obvious next step, and it needs new data for an unbiased score.
+The LG and Oxford data have been seen now. The next section scores an improved model on data of another cell.
+
+## 8. Second protocol: Panasonic 18650PF, 35 held-out cycles
+
+The first test failed at cold and high load. The model now has a resistance that falls with current, and one joint fit to a few driving profiles ([PROTOCOL_V2.md](PROTOCOL_V2.md), with the settings and code frozen in `configs/freeze_v2.json` before scoring). LG data could not give an unbiased score any more, so a cell of another manufacturer was used. Filter settings and limits are the old ones. Scored once.
+
+| | Criterion | Plain EKF | Met | Adaptive EKF |
+|---|---|---|---|---|
+| L1 | measured signals: mean ≤ 1.5 pp, each temperature ≤ 2.5 pp | **0.96** (95 % interval 0.78 to 1.15); up to 1.22 | yes | 1.04; up to 1.41 |
+| L2 | sensor errors, wrong start: mean ≤ 2.0 pp, worst cycle ≤ 4.0 pp | **1.55** (1.28 to 1.85); 3.62 | yes | 1.97; 3.96 |
+| L3 | within 5 pp after ≤ 600 s (median), 0 cycles never | 6 s; 0 | yes | 6 s; 0 |
+| **L4** | coverage ≥ 0.90 in L1 and L2 | 0.95; **0.86** | **no** | 0.95; 0.82 |
+| L5 | voltage of the model alone ≤ 40 mV | 25 mV | yes | same model |
+| L6 | sensor errors, right start: better than Coulomb counting at each temperature | yes, 2.6 against 6.6 pp at -10 °C | yes | yes |
+| L7 | mean at -20 °C ≤ 2.5 pp | 1.80 (0.93 to 2.67) | yes | 1.85 |
+| L8 | capacity 10 % too high: ≤ 3.5 pp | 1.69 | yes | 2.03 |
+| X1 | invalid steps | 0 | yes | 0 |
+
+28 cycles from -10 to 25 °C, 7 at -20 °C for L7. The intervals draw whole cycles again. They describe this one cell, not others. Numbers: `results/panasonic_criteria.json`.
+
+**Eight of nine criteria are met. L4 is missed:** with sensor errors, the 95 % band of the filter holds only 86 % of the samples. The filter does not know about offset errors of the sensors, so it is too sure of itself. A state for the current offset would be the next step.
+
+**H6 is supported.** On the same cycles the new model lowers the mean RMSE from 1.60 to 0.96 pp. The change is -0.64 pp (95 % interval -0.93 to -0.34), better in 23 of 28 cycles. At -20 °C it falls from 4.17 to 1.80 pp. The old model would have missed L1, L2, L4 and L7 here. It is better in one case: with a capacity that is 10 % too high (1.27 against 1.69 pp).
+
+![SOC error of old and new model](figures/measured/panasonic.png)
+
+**Recommended estimator.** By the rule of the protocol it is the plain EKF here, because no other one is better by 0.3 pp in both L1 and L2. The adaptive EKF helped the old model on the LG cell, where it made up for the wrong resistance. With a better model it brings nothing.
+
+### Weak points
+
+- **-20 °C with sensor errors and a wrong start:** 3.5 pp on average, 6.4 pp in the worst cycle, coverage 0.54. There was no limit for this case.
+- **A temperature reading 5 K too high:** 2.3 pp on average, 4.1 pp at -10 °C, 7.0 pp in the worst cycle. Here the adaptive EKF is better (1.4 pp).
+- **The reference** can be wrong by up to 3 pp at the end of a cycle, because the capacity of this ageing cell had to be derived from its charges. The errors above are partly errors of the reference.
+- **Expectation that was wrong:** L7 was expected to fail. The two cycles used for the fit at -20 °C are harder (3.3 pp) than the seven held-out ones.
+- **Limited independence:** same laboratory group, same tester format, one cell. Two driving profiles of the cell itself are needed for the identification.
+
+These cycles have been seen now as well.
+
 No independent person has reviewed the protocol, the code or the interpretation yet.

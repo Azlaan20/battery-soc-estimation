@@ -1,6 +1,6 @@
 # Datasets
 
-Neither dataset is part of this repository. `python scripts/download_data.py` fetches both and checks size and SHA-256 against [`data_manifest.json`](../configs/data_manifest.json).
+The datasets are not part of this repository. `python scripts/download_data.py` fetches them and checks size and SHA-256 against [`data_manifest.json`](../configs/data_manifest.json).
 
 | | LG 18650HG2 | Oxford Battery Degradation Dataset 1 |
 |---|---|---|
@@ -14,17 +14,31 @@ Neither dataset is part of this repository. `python scripts/download_data.py` fe
 | Current | recorded, tester with 75 A range, accuracy 0.1 % of full scale | not recorded; calculated from the recorded charge |
 | Temperature sensor | on the cell, ±1 °C | on the cell |
 
+A third dataset was added for the second protocol:
+
+| | Panasonic 18650PF |
+|---|---|
+| Source | [doi:10.17632/wykht8y7tg.1](https://doi.org/10.17632/wykht8y7tg.1), Mendeley Data V1, 2018 |
+| Author | P. Kollmeyer, tests at the University of Wisconsin-Madison |
+| Licence | CC BY 4.0 |
+| Cell | **one** 2.9 Ah cylindrical cell, which aged during the tests |
+| Tests used | C/20 cycle at 25 °C, pulse tests, nine driving profiles at each of -20, -10, 0, 10 and 25 °C |
+| SOC reference | counted charge and one capacity per temperature series, see [PROTOCOL_V2.md](PROTOCOL_V2.md) |
+| Gaps | the log of the pulse tests misses the first minute of each discharge and five minutes after it. Current there comes from the charge counter, voltage is marked as missing and never filled in |
+
 ## Attribution
 
 *LG 18650HG2 Li-ion Battery Data*, Mendeley Data, V2, 2020, CC BY 4.0. Changes here: resampled to 1 s (0.5 s for pulses), sign of the current reversed, incomplete rows dropped.
 `tests/fixtures/` holds a shortened extract under the same licence.
+
+Phillip Kollmeyer, *Panasonic 18650PF Li-ion Battery Data*, Mendeley Data, V1, 2018, CC BY 4.0. Changes here: resampled to 1 s, sign of the current reversed. `results/panasonic_*.json` hold values calculated from it.
 
 Christoph Birkl, *Oxford Battery Degradation Dataset 1*, University of Oxford, 2017, ODbL 1.0. See also C. Birkl, *Diagnosis and Prognosis of Degradation in Lithium-Ion Batteries*, PhD thesis, University of Oxford, 2017.
 The raw file is not redistributed. The result files `results/oxford_*.json` hold capacities taken from it and stay under the ODbL.
 
 ## The SOC reference is calculated, not measured
 
-No instrument measures SOC. Both references count charge:
+No instrument measures SOC. All references count charge:
 
 - **Start.** 100 % after a full charge. For the LG cell, the charge ends at 4.2 V and 50 mA at 22 °C or more. Then the chamber goes to the test temperature.
 - **Scale.** LG: 2.778 Ah, the C/20 discharge at 25 °C, **for every temperature**. A cold cell reaches its voltage limit with charge left, so its SOC does not end at 0 %. Oxford: the slow discharge of the same check-up.

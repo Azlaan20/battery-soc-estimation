@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "socest"
-version = "0.2.1"
+version = "0.3.0"
 description = "Li-ion state-of-charge estimation: 2RC model identification from HPPC data, EKF, UKF and adaptive EKF"
 readme = "README.md"
 requires-python = ">=3.11"
