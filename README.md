@@ -12,11 +12,43 @@ The full workflow a battery-management-system engineer follows, end to end:
 3. **Stress-test** the estimators: wrong initial SOC, current-sensor offset and gain error, voltage quantisation, and an
    **aged cell** (−10 % capacity, +50 % resistance) while the filters still use the fresh-cell model.
 
+**New in 0.2:** the same filters run on recorded laboratory data of real cells: drive cycles from -20 to 40 °C and eight cells over their whole life. The simulation had looked much better than that.
+
+## Results on measured cells
+
+Splits and limits were committed before scoring ([protocol](docs/PROTOCOL.md)). Each held-out set was scored once. SOC itself is never measured, the reference is counted charge (uncertainty about 1 percentage point). Details: [evaluation](docs/EVALUATION.md).
+
+| Held-out test | EKF | Adaptive EKF | Limit for the EKF |
+|---|---|---|---|
+| LG 18650HG2, 32 drive cycles, -10 to 25 °C: mean SOC RMSE | **2.3 pp, missed** | **1.2 pp** | 1.5 pp |
+| the same with added sensor errors and a wrong start value | **2.3 pp, missed** | 1.5 pp | 2.0 pp |
+| worst of these cycles | 10.1 pp, missed | 5.0 pp | 4.0 pp |
+| EKF with parameters of 25 °C only | 5.8 pp | - | - |
+| Coulomb counting with the added sensor errors, right start | 4.6 pp | - | - |
+
+| Oxford, 6 aged cells, 367 check-ups at constant current | SOC RMSE |
+|---|---|
+| model of a fresh cell, unchanged | 4.2 pp |
+| **capacity updated from part of a slow discharge** | **0.6 pp** (limit 1.5) |
+| resistance estimated online | 5.2 pp, worse than doing nothing |
+
+- **All eight limits for the plain EKF on the LG cell were missed.** Cold and high load are the problem: the model overestimates the voltage drop.
+- **The adaptive EKF is recommended for changing load,** by a rule that was fixed before the test. At constant current it fails, because resistance and SOC look the same.
+- **Temperature must be in the model.** Without it, the error at -10 °C is 13 pp.
+
+<p align="center"><img src="docs/figures/measured/temperature.png" width="820"></p>
+
+*Held-out drive cycles. Data: LG 18650HG2 Li-ion Battery Data, [doi:10.17632/b5mj79w5w9.2](https://doi.org/10.17632/b5mj79w5w9.2), CC BY 4.0. Ageing data: Oxford Battery Degradation Dataset 1, ODbL 1.0 ([DATASET.md](docs/DATASET.md)).*
+
+## The original simulation
+
 The estimators only ever see the *identified* model and *measured* signals, never the true cell parameters.
 
 <p align="center"><img src="docs/figures/soc_fresh_cell.png" width="720"></p>
 
-## Key results
+### Results in simulation
+
+Cell and filter share the same model structure here. This checks the code, not the accuracy on a real cell.
 
 All numbers come from `python scripts/run_experiments.py` (see [`docs/figures/results.json`](docs/figures/results.json)).
 SOC errors are in percentage points, measured after the first 10 minutes.
@@ -89,9 +121,15 @@ The peak cell current is ±2.4 C.
 git clone https://github.com/Azlaan20/battery-soc-estimation.git
 cd battery-soc-estimation
 pip install -e ".[dev]"
-pytest -q                                   # 7 tests, ~5 s
-python scripts/run_experiments.py           # all figures + results.json (~30 s)
+pytest -q                                   # 23 tests, ~40 s, with an extract of the measured data
+python scripts/run_experiments.py           # simulation: all figures + results.json (~30 s)
+
+python scripts/download_data.py             # 470 MB, two public datasets, checked with SHA-256
+python scripts/run_lg_benchmark.py --split heldout --out out/lg.json
+python scripts/run_oxford_benchmark.py --split heldout --out out/oxford.json
 ```
+
+More: [architecture](docs/ARCHITECTURE.md), [datasets](docs/DATASET.md), [method](docs/METHODOLOGY.md), [reproduction](docs/REPRODUCIBILITY.md), [security](SECURITY.md), [changes](CHANGELOG.md).
 
 ```python
 from socest import CellParams, EKF, run, simulate, drive_cycle_current, measure
@@ -106,11 +144,11 @@ print(est.x[-1])    # [SOC, v1, v2, resistance factor]
 
 ## Limitations and next steps
 
-- No temperature dependence and no OCV hysteresis. Both matter for LFP cells and in winter. A thermal model and a
-  one-state hysteresis model (Plett) would be the next additions.
-- Capacity fade is not estimated. It is observable only over long windows, for example with a separate slow filter
-  between two rested OCV points (dual estimation).
-- Validation on measured cell data, such as public drive-cycle datasets, would replace the synthetic drive cycle.
+- One LG cell and one Oxford cell type. No drive cycles on aged cells, no LFP, no packs.
+- No hysteresis and no load-dependent resistance. The second one is the likely reason for the errors at cold and high load, and the obvious next step. It needs new data for an unbiased score.
+- The sensor errors in the measured-data tests were added by calculation.
+- Offline research code, not for use in a battery management system.
+- No independent person has reviewed the protocol or the interpretation yet.
 
 ## References
 
