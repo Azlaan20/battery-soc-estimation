@@ -1,7 +1,7 @@
 # Li-ion State-of-Charge Estimation: from HPPC test to adaptive Kalman filter
 
 [![CI](https://github.com/Azlaan20/battery-soc-estimation/actions/workflows/ci.yml/badge.svg)](https://github.com/Azlaan20/battery-soc-estimation/actions/workflows/ci.yml)
-![python](https://img.shields.io/badge/python-3.10%2B-blue) ![license](https://img.shields.io/badge/license-MIT-green)
+![python](https://img.shields.io/badge/python-3.11%2B-blue) ![license](https://img.shields.io/badge/license-MIT-green)
 
 The full workflow a battery-management-system engineer follows, end to end:
 
