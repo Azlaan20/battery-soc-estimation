@@ -1,0 +1,20 @@
+{
+  "lg": {
+    "title": "LG 18650HG2 Li-ion Battery Data, V2, doi:10.17632/b5mj79w5w9.2",
+    "licence": "CC BY 4.0",
+    "url": "https://data.mendeley.com/public-api/zip/b5mj79w5w9/download/2",
+    "file": "b5mj79w5w9-2.zip",
+    "bytes": 201182831,
+    "sha256": "a5d1f057d02bf15e37bfd222ebcdfe0a6c13ab34bec82a2419755913b7412959",
+    "downloaded": "2026-12-22"
+  },
+  "oxford": {
+    "title": "Oxford Battery Degradation Dataset 1, uuid:03ba4b01-cfed-46d3-9b1a-7d4a7bdf6fac",
+    "licence": "ODbL 1.0",
+    "url": "https://ora.ox.ac.uk/objects/uuid:03ba4b01-cfed-46d3-9b1a-7d4a7bdf6fac/files/m5ac36a1e2073852e4f1f7dee647909a7",
+    "file": "Oxford_Battery_Degradation_Dataset_1.mat",
+    "bytes": 266164290,
+    "sha256": "a8f0b928f4ea77d7ba98b97194b78cc77336f2338fee8b57573d043f0cf26781",
+    "downloaded": "2026-12-22"
+  }
+}
