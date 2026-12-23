@@ -1,7 +1,7 @@
 {
  "configs/data_manifest.json": "159aeda1e7b6491d70e16f8fbdd38c96b867ec1bcd8efa50083e80cf9eb197ba",
  "configs/samsung_benchmark.json": "6af4fe849c15a4551088cd7c8f83acab188c0a3d075f751b186ec13ccb6d3576",
- "docs/PROTOCOL_V3.md": "77ab7fb9149f054a0e75fcd5d39b8bc8b84799ca2c4e4f0bcedb7574b13c194b",
+ "docs/PROTOCOL_V3.md": "4f132aa1248f9f239aecbd22f42f5d7cf263d30687a75e8107016dbfa6ffc454",
  "requirements-lock.txt": "f142b128c84691347a29596df15c976fcdfc8130899fc539f96199fe3fa63b51",
  "scripts/evaluate_v2.py": "bad45972a07ac8b517545cc1fb19945114ced0368b0510fa63557d63037a85a5",
  "scripts/run_lg_benchmark.py": "0d60594097b1a54387b5748f068bedb4d8fd6be9c691fa4116946ca1d1b6e169",
@@ -14,7 +14,7 @@
  "src/socest/datasets/oxford.py": "7e75390702d605def901e461ffbde0dcd035e82a12e2486b4e28140e466c2196",
  "src/socest/datasets/panasonic.py": "a7d1d71a8f4f3bee0029eb9e6f65a6a040b6d55612ab7b2dec0b65b87a55e785",
  "src/socest/datasets/record.py": "a64e3410857944e36574179425eead181756657048346350828a0dade277ec5e",
- "src/socest/datasets/samsung.py": "f4677c8ab9992ba8525da6c6531f1d9a03ef3117460b43104e9cb09b09fa50a2",
+ "src/socest/datasets/samsung.py": "a5db560a00fea09c39fc850fbb0299ab4381865a14887ddb9a5ac8f0b9d1cf9c",
  "src/socest/estimators.py": "97fc288bfa95d4a090c6fdad43eb5d98ae31ecaba743cc5f43c87777adb49014",
  "src/socest/identify.py": "a91a7ad84c6b1815a308c62ec7cc19238451c67993b5fa52d8149480cd304168",
  "src/socest/identify_lab.py": "e91c847296b619e325d5bcefbf8e7ecae3b199466008e9a30e2c38505a02480b",

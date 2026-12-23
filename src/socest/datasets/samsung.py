@@ -9,7 +9,10 @@ import re
 import zipfile
 from pathlib import Path
 
-from .lg import LGArchive
+import numpy as np
+
+from .lg import LGArchive, read_meas
+from .record import CellRecord, resample
 
 _NAME = re.compile(r"/(?P<t>-?\d+)degC/[\d-]+_[\d.]+ \d+_(?P<test>.+?)_-?\d+degC_IN21700_30T\.mat$")
 
@@ -23,3 +26,23 @@ class SamsungArchive(LGArchive):
             raise FileNotFoundError(f"{path} not found; run scripts/download_data.py first")
         self._zip = zipfile.ZipFile(path)
         self._files = {(int(m["t"]), m["test"]): n for n in self._zip.namelist() if (m := _NAME.search(n))}
+
+    def load(self, temperature: int, test: str, dt: float = 1.0) -> CellRecord:
+        """As for the LG cell. In the pulse test the log has a hole of one to two minutes whenever a discharge to the next
+        SOC level begins. The charge counter gives the current in it, but the voltage is unknown."""
+        if test != "HPPC" or (temperature, test) not in self._files:
+            return super().load(temperature, test, dt)
+        name = f"{test}@{temperature}degC"
+        m = read_meas(self._zip.read(self._files[(temperature, test)]), name)
+        on, step = np.abs(m["Current"]) > 0.02, np.diff(m["Time"])
+        i = np.flatnonzero((step > 30) & (on[:-1] != on[1:]))
+        mean = np.diff(m["Ah"])[i] * 3600 / step[i]
+        if np.any(np.abs(mean - m["Current"][i + 1]) > 0.05):
+            raise ValueError(f"{name}: the counted charge does not explain a hole in the log")
+        rest = {k: v[i + 1] for k, v in m.items()} | {"Time": m["Time"][i] + 0.1, "Current": mean}
+        holes = list(zip(m["Time"][i], m["Time"][i + 1]))
+        m = {k: np.insert(v, i + 1, rest[k]) for k, v in m.items()}
+        rec = resample(name, m["Time"], -m["Current"], m["Voltage"], m["Battery_Temp_degC"], -m["Ah"], dt, 150.0)
+        for a, b in holes:
+            rec.voltage[(rec.t + dt > a) & (rec.t < b)] = np.nan
+        return rec

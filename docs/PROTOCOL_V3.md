@@ -47,6 +47,8 @@ Reported in addition, without a limit: the width of the band, the plain EKF, UKF
 
 The held-out set is scored **once**.
 
+**Changed after the first freeze, before any score:** the first start of the run stopped in the pulse test, because the log has holes of up to 135 s. They lie at the start of a discharge, and the charge counter shows that the full current of 0.9 A flowed in them. The reader now fills the current from the counter and marks the voltage as unknown, as it already did for the Panasonic cell. Only identification files were opened for this.
+
 ```bash
 python scripts/download_data.py --only samsung
 python scripts/run_samsung_benchmark.py --split heldout --out results/samsung_heldout.json
