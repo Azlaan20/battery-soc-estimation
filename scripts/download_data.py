@@ -23,6 +23,15 @@ def sha256(path: Path) -> str:
     return h.hexdigest()
 
 
+def fetch(url: str, path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    part = path.with_suffix(".part")
+    request = urllib.request.Request(url, headers={"User-Agent": "python-urllib"})
+    with urllib.request.urlopen(request, timeout=60) as r, part.open("wb") as f:
+        shutil.copyfileobj(r, f, 1 << 20)
+    part.replace(path)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--data-dir", type=Path, default=ROOT / "data")
@@ -33,22 +42,19 @@ def main() -> None:
     for name, d in manifest.items():
         if a.only and name not in a.only:
             continue
-        path = a.data_dir / name / d["file"]
         print(f"{name}: {d['title']}, licence {d['licence']}")
-        if not path.exists():
-            if a.verify_only:
-                raise SystemExit(f"{path} is missing")
-            path.parent.mkdir(parents=True, exist_ok=True)
-            part = path.with_suffix(".part")
-            request = urllib.request.Request(d["url"], headers={"User-Agent": "python-urllib"})
-            with urllib.request.urlopen(request, timeout=60) as r, part.open("wb") as f:
-                shutil.copyfileobj(r, f, 1 << 20)
-            part.replace(path)
-        if path.stat().st_size != d["bytes"] or sha256(path) != d["sha256"]:
-            raise SystemExit(
-                f"{path}: size or SHA-256 differs from the manifest. Delete the file and download it again."
-            )
-        print(f"  {path} ok")
+        files = {d["file"]: d} if "file" in d else json.loads((ROOT / "configs" / d["files"]).read_text())
+        for file, want in files.items():
+            path = a.data_dir / name / file
+            if not path.exists():
+                if a.verify_only:
+                    raise SystemExit(f"{path} is missing")
+                fetch(d["url"].format(id=want.get("id")), path)
+            if path.stat().st_size != want["bytes"] or sha256(path) != want["sha256"]:
+                raise SystemExit(
+                    f"{path}: size or SHA-256 differs from the manifest. Delete the file and download it again."
+                )
+        print(f"  {len(files)} file(s) in {a.data_dir / name} ok")
 
 
 if __name__ == "__main__":

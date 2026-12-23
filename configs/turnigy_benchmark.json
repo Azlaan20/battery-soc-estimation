@@ -1,0 +1,259 @@
+{
+ "dataset": "doi:10.17632/4fx8cjprxm.1",
+ "dt_s": 1.0,
+ "identification": {
+  "ocv_test": [
+   25,
+   "C20DisCh"
+  ],
+  "pulse_temperatures": [
+   -10,
+   0,
+   10,
+   25,
+   40
+  ],
+  "pulse_dt_s": 0.5,
+  "soc_grid": [
+   0.05,
+   0.1,
+   0.2,
+   0.3,
+   0.4,
+   0.5,
+   0.6,
+   0.7,
+   0.8,
+   0.9,
+   0.96
+  ],
+  "refine_on_cycles": [
+   "UDDS",
+   "Mixed1"
+  ],
+  "ocv_discharge_share": 1.0
+ },
+ "splits": {
+  "development": {
+   "main": {
+    "25": [
+     "UDDS",
+     "Mixed1"
+    ],
+    "10": [
+     "UDDS",
+     "Mixed1"
+    ],
+    "0": [
+     "UDDS",
+     "Mixed1"
+    ],
+    "-10": [
+     "UDDS",
+     "Mixed1"
+    ]
+   },
+   "edge": {
+    "40": [
+     "UDDS",
+     "Mixed1"
+    ]
+   }
+  },
+  "heldout": {
+   "main": {
+    "25": [
+     "HWFET",
+     "LA92",
+     "US06",
+     "Mixed2",
+     "Mixed3",
+     "Mixed4",
+     "Mixed5",
+     "Mixed6",
+     "Mixed7",
+     "Mixed8"
+    ],
+    "10": [
+     "HWFET",
+     "LA92",
+     "US06",
+     "Mixed2",
+     "Mixed3",
+     "Mixed4",
+     "Mixed5",
+     "Mixed6",
+     "Mixed7",
+     "Mixed8"
+    ],
+    "0": [
+     "HWFET",
+     "LA92",
+     "US06",
+     "Mixed3",
+     "Mixed4",
+     "Mixed5",
+     "Mixed6",
+     "Mixed7",
+     "Mixed8"
+    ],
+    "-10": [
+     "HWFET",
+     "LA92",
+     "US06",
+     "Mixed2",
+     "Mixed3",
+     "Mixed4",
+     "Mixed5",
+     "Mixed6",
+     "Mixed7",
+     "Mixed8"
+    ]
+   },
+   "edge": {
+    "40": [
+     "HWFET",
+     "LA92",
+     "US06",
+     "Mixed2",
+     "Mixed3",
+     "Mixed4",
+     "Mixed5",
+     "Mixed6",
+     "Mixed7",
+     "Mixed8"
+    ]
+   }
+  }
+ },
+ "estimators": {
+  "ekf_fading": {
+   "kind": "fading",
+   "temperature": true,
+   "tuning": {
+    "r_v": 0.3,
+    "r_rel": 0.0,
+    "q_soc": 0.0002,
+    "p0_b": 0.15,
+    "sd_gain": 0.02,
+    "k_sd": 0.4,
+    "e_sd": 0.015,
+    "tau_error": 600.0
+   }
+  },
+  "ekf_offset": {
+   "kind": "ekf",
+   "temperature": true,
+   "offset": true,
+   "tuning": {
+    "sd_gain": 0.02
+   }
+  },
+  "ekf": {
+   "kind": "ekf",
+   "temperature": true
+  },
+  "ukf": {
+   "kind": "ukf",
+   "temperature": true,
+   "tuning": {
+    "p0_soc": 0.1
+   }
+  },
+  "ekf_adaptive_resistance": {
+   "kind": "ekf",
+   "temperature": true,
+   "adaptive": true
+  },
+  "coulomb_counting": {
+   "kind": "coulomb"
+  }
+ },
+ "tuning": {
+  "r_v": 0.4,
+  "r_rel": 3.0,
+  "q_soc": 0.00025,
+  "p0_soc": 0.3
+ },
+ "scenarios": {
+  "clean": {
+   "start_soc": 1.0
+  },
+  "sensor_errors": {
+   "start_soc": 1.0,
+   "fault": {
+    "current_bias": 0.1,
+    "current_gain": 1.01,
+    "current_noise": 0.02,
+    "voltage_noise": 0.002,
+    "voltage_lsb": 0.001
+   }
+  },
+  "sensor_errors_wrong_start": {
+   "start_soc": 0.7,
+   "fault": {
+    "current_bias": 0.1,
+    "current_gain": 1.01,
+    "current_noise": 0.02,
+    "voltage_noise": 0.002,
+    "voltage_lsb": 0.001
+   }
+  },
+  "wrong_start_30_percent": {
+   "start_soc": 0.3,
+   "only": [
+    "ekf_fading",
+    "ekf_offset",
+    "ekf",
+    "ekf_adaptive_resistance"
+   ]
+  },
+  "negative_current_bias": {
+   "start_soc": 1.0,
+   "fault": {
+    "current_bias": -0.1
+   },
+   "only": [
+    "ekf_fading",
+    "ekf_offset",
+    "ekf",
+    "ekf_adaptive_resistance"
+   ]
+  },
+  "voltage_bias_10mv": {
+   "start_soc": 1.0,
+   "fault": {
+    "voltage_bias": 0.01
+   },
+   "only": [
+    "ekf_fading",
+    "ekf_offset",
+    "ekf",
+    "ekf_adaptive_resistance"
+   ]
+  },
+  "temperature_bias_5k": {
+   "start_soc": 1.0,
+   "fault": {
+    "temperature_bias": 5.0
+   },
+   "only": [
+    "ekf_fading",
+    "ekf_offset",
+    "ekf",
+    "ekf_adaptive_resistance"
+   ]
+  },
+  "capacity_10_percent_too_high": {
+   "start_soc": 1.0,
+   "capacity_factor": 1.1,
+   "only": [
+    "ekf_fading",
+    "ekf_offset",
+    "ekf",
+    "ekf_adaptive_resistance",
+    "coulomb_counting"
+   ]
+  }
+ }
+}

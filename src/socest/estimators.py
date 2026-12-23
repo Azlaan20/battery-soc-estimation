@@ -27,6 +27,9 @@ class Tuning:
     p0_c: float = 0.3
     q_b: float = 0.0  # [A] per step, random walk of the current offset (offset=True)
     p0_b: float = 0.1  # [A] offset to expect from the current sensor
+    k_sd: float = 0.0  # FadingErrorEKF: standard deviation of the resistance error
+    e_sd: float = 0.0  # [V] FadingErrorEKF: standard deviation of the slow voltage error
+    tau_error: float = 600.0  # [s] FadingErrorEKF: both errors are forgotten with this time constant
     sd_gain: float = 0.0  # relative error of current gain and capacity: carried in the covariance, never estimated
 
 
@@ -161,6 +164,43 @@ class EKF(_ECMFilter):
         self.gain_cov = I_KH @ self.gain_cov
         self.x[0] = np.clip(self.x[0], -0.05, 1.05)
         return y, S
+
+
+class FadingErrorEKF(EKF):
+    """EKF with a current offset and two model errors that fade away. State: [z, v1, v2, k, e, b].
+
+    k scales the resistances and returns to 1. e is a slow voltage error (OCV, hysteresis, diffusion) and returns to 0.
+    A filter that puts all model error into white voltage noise trusts many samples in a row too much, because in
+    reality the error of one second is nearly the error of the next.
+    """
+
+    def __init__(self, p: CellParams, z0: float, dt: float, tuning: Tuning | None = None, **_):
+        super().__init__(p, z0, dt, tuning, adaptive=True, offset=True)
+        tu = self.tu
+        self.keep = float(np.exp(-dt / tu.tau_error))
+        self.x = np.array([z0, 0.0, 0.0, 1.0, 0.0, 0.0])
+        self.P = np.diag(np.square([tu.p0_soc, tu.p0_v, tu.p0_v, tu.k_sd, tu.e_sd, tu.p0_b]))
+        lost = np.sqrt(1 - self.keep**2)  # keeps both variances at their start value when nothing is measured
+        self.Q = np.diag(np.square([tu.q_soc, tu.q_v, tu.q_v, tu.k_sd * lost, tu.e_sd * lost, tu.q_b]))
+        self.gain_cov = np.zeros(6)
+
+    def f(self, x, i):
+        out = super().f(x, i)
+        out[3], out[4] = 1 + self.keep * (x[3] - 1), self.keep * x[4]
+        return out
+
+    def _jac_f(self, x, i):
+        F = super()._jac_f(x, i)
+        F[3, 3] = F[4, 4] = self.keep
+        return F
+
+    def h(self, x, i):
+        return super().h(x, i) + float(x[4])
+
+    def _jac_h(self, x, i):
+        H = super()._jac_h(x, i)
+        H[4] = 1.0
+        return H
 
 
 class UKF(_ECMFilter):

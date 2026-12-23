@@ -1,0 +1,357 @@
+{
+ "04-03-19_17.28_761_HPPC_40degC_Turnigy_Graphene.mat": {
+  "id": "ae7def65-15ef-42a5-9593-fdf896b3f43d",
+  "bytes": 670181,
+  "sha256": "4c5ab5c2864e640f66006d9969fe5b858f46bf98040a01bde4e6aee1ea4025ed"
+ },
+ "04-05-19_06.00_761_C20DisCh_40degC_Turnigy_Graphene.mat": {
+  "id": "9d9a1581-e363-402f-8998-a568a8005d9c",
+  "bytes": 71981,
+  "sha256": "dadfd3d4d77760d8873cc4de37e69cd942b4676a34dcefd1693ce261671625cb"
+ },
+ "04-09-19_06.12_763_UDDS_40degC_Turnigy_Graphene.mat": {
+  "id": "09358dc5-25da-41e2-afcc-7c782142215b",
+  "bytes": 5296849,
+  "sha256": "9715cbdd5e988201f1d6db4a7fe825b8f6a50dbd4273a877bdfc51e75ceea35a"
+ },
+ "04-09-19_16.42_763_HWFET_40degC_Turnigy_Graphene.mat": {
+  "id": "427cf86d-4574-4ed9-9bea-e85f8dc10b52",
+  "bytes": 1843826,
+  "sha256": "91797395a87179286b99ab4130ee3b8af4fcd0a1150c9dffdfcab0827b9fdee7"
+ },
+ "04-12-19_04.45_765_LA92_40degC_Turnigy_Graphene.mat": {
+  "id": "d0292659-5748-44b6-9ff9-40d420861794",
+  "bytes": 2346826,
+  "sha256": "6aa841cd1ef96098e7d006524bde5c034be7e56cbaf7a7f1a554408ed97856c7"
+ },
+ "04-12-19_15.11_765_US06_40degC_Turnigy_Graphene.mat": {
+  "id": "c04269f8-b74e-4924-a792-1dfd34640a49",
+  "bytes": 1349128,
+  "sha256": "c3810b833747d2b17e495c4a9f4f96226c8fb374bc39be1a211744dda259b7a1"
+ },
+ "04-12-19_19.34_765_Mixed1_40degC_Turnigy_Graphene.mat": {
+  "id": "190deaf5-db36-4010-b4e9-dfea1785cf9e",
+  "bytes": 2446688,
+  "sha256": "04574f0a64bdd606bb91df132c7f81cf214704b2b706e2ae0e89536e774c7913"
+ },
+ "04-13-19_02.08_765_Mixed2_40degC_Turnigy_Graphene.mat": {
+  "id": "5dd6163a-3e12-40b3-b043-937708e679b4",
+  "bytes": 2492397,
+  "sha256": "948ed9e6546a4d647e9360afabe3f4a69357369ee343b941c4c753e3c28bbbb3"
+ },
+ "04-13-19_18.25_766_Mixed3_40degC_Turnigy_Graphene.mat": {
+  "id": "3083afd6-6081-485f-ace2-6917aa9c69c2",
+  "bytes": 2237022,
+  "sha256": "11e7e6073c683cd9d1a30706775d13e74ae1cf2c57bce1ce64c811377225d78c"
+ },
+ "04-14-19_00.37_766_Mixed4_40degC_Turnigy_Graphene.mat": {
+  "id": "b1e8f509-f86c-495d-b71a-f9a3096ea6b4",
+  "bytes": 2391125,
+  "sha256": "3136303290bdd5aa228ac2655b04ad70c9bfe6fc95dd386e7c7d05c5d4f0e33f"
+ },
+ "04-14-19_07.06_766_Mixed5_40degC_Turnigy_Graphene.mat": {
+  "id": "60e1d74b-c0a8-45ec-a6d8-6265eec7f76c",
+  "bytes": 2412381,
+  "sha256": "05e877b4ed14b34452ad24374c8c618ff8921eece5d9074e13b2a29933ae4e82"
+ },
+ "04-14-19_13.37_766_Mixed6_40degC_Turnigy_Graphene.mat": {
+  "id": "c1d2ca40-19af-463f-a5f7-f815f1b56511",
+  "bytes": 2278782,
+  "sha256": "c0ddfdbe8647c4f28f873b9f5f3d24cca8961c49ad46f6360a04f1463364dee6"
+ },
+ "04-14-19_19.56_766_Mixed7_40degC_Turnigy_Graphene.mat": {
+  "id": "b0ef30d0-ede3-4b07-b6a2-5a3fb2c222b1",
+  "bytes": 2204375,
+  "sha256": "0ac688b1fd7fd510bbd3558df3543e1fd892c4cc7bfa12cc46b96ff94c609a56"
+ },
+ "04-15-19_02.04_766_Mixed8_40degC_Turnigy_Graphene.mat": {
+  "id": "3f5b9576-3f34-4f0d-80d3-8f0e7cbfb598",
+  "bytes": 2501190,
+  "sha256": "0e6605d62bad9b7de244f81467dc6705a0d0e7e2c552d2d515b78f2a29373481"
+ },
+ "04-15-19_17.42_773_HPPC_25degC_Turnigy_Graphene.mat": {
+  "id": "c8c602b7-5a18-4b8d-8c2a-63132ad496af",
+  "bytes": 693102,
+  "sha256": "76fe540364dcad0b495e26ea393b34a040aef3666fd8204edcd32a2cc45060f3"
+ },
+ "04-17-19_02.24_773_C20DisCh_25degC_Turnigy_Graphene.mat": {
+  "id": "14550f67-30a6-49c2-9040-6288bf595b6e",
+  "bytes": 72347,
+  "sha256": "562ccbe96bc8ba486f87e4aa552859f14038e6f32b848029ecc378499118630f"
+ },
+ "04-19-19_04.10_778_UDDS_25degC_Turnigy_Graphene.mat": {
+  "id": "84f85398-ad0a-4b3a-90bd-58f1fe44939f",
+  "bytes": 5082683,
+  "sha256": "c09b3e25a531340124f4cf68d7b22c8d011aef40825ba3a1fd109a8c581dc69c"
+ },
+ "04-19-19_15.19_780_UDDS_25degC_Turnigy_Graphene.mat": {
+  "id": "3bb9a65b-db65-488c-89ea-908eda0a2bd9",
+  "bytes": 4855483,
+  "sha256": "4236a8b3ed481adc0312ae187b2ba53c692fc8315d338c3fc802a8490eebfbba"
+ },
+ "04-20-19_01.09_780_HWFET_25degC_Turnigy_Graphene.mat": {
+  "id": "b148aa46-8866-4092-ad43-5a0a4fa5f319",
+  "bytes": 1645514,
+  "sha256": "98c4a28d115d4da76ec2710d3993d54d994baa6a2a80099c312bb051e81e73fc"
+ },
+ "04-20-19_05.34_780_LA92_25degC_Turnigy_Graphene.mat": {
+  "id": "d3959793-9502-409c-8df3-9d11fc3e4bbd",
+  "bytes": 2878884,
+  "sha256": "b1a79601e53e44e34a70fd462a089abe6f2dbfb3e6c5c97ed9a7026a5eb55b26"
+ },
+ "04-20-19_11.14_780_US06_25degC_Turnigy_Graphene.mat": {
+  "id": "a371aded-a9e4-4301-b919-4c707b76e549",
+  "bytes": 1609695,
+  "sha256": "9d76db754d0e4d21111d4a374aed2a202bbf6db9dd12249d798574a83d43b309"
+ },
+ "04-20-19_14.58_780_Mixed1_25degC_Turnigy_Graphene.mat": {
+  "id": "bddd7fe8-d2df-4685-bdf9-77162450e7c3",
+  "bytes": 2525305,
+  "sha256": "b956d8ebfe6637c8fe5fe845355b255b47edd890a1ddd45f4760ba664ad938fa"
+ },
+ "04-20-19_20.57_780_Mixed2_25degC_Turnigy_Graphene.mat": {
+  "id": "b0d2d3c9-a21e-45f9-a2bd-34be0bf86b1c",
+  "bytes": 1053023,
+  "sha256": "7a511281a3d3b7c9f9bcdc19b78d3851099cde892ee418b22e44a269e6070c06"
+ },
+ "04-21-19_06.29_783_Mixed3_25degC_Turnigy_Graphene.mat": {
+  "id": "ab2db06a-4236-426d-985e-27efa942cc5e",
+  "bytes": 2742177,
+  "sha256": "e65c51ff794126f9de978d853ecfd4945920341a6704a5234b0579dee56ab57d"
+ },
+ "04-21-19_12.05_783_Mixed4_25degC_Turnigy_Graphene.mat": {
+  "id": "75767f44-11f7-4da2-94ae-9d4467d33c68",
+  "bytes": 2953313,
+  "sha256": "c72d2e7cf3f3330611718215d0b0f1f45ab3ae041a04049f7a349d5ea6605d9a"
+ },
+ "04-21-19_18.01_783_Mixed5_25degC_Turnigy_Graphene.mat": {
+  "id": "b49821e8-6d30-401f-be18-6160b87e6a3c",
+  "bytes": 2957697,
+  "sha256": "44ce391897d4a083568d4f5cb813bbbf4e6380d675dc0a07438755a60d5d5166"
+ },
+ "04-21-19_23.54_783_Mixed6_25degC_Turnigy_Graphene.mat": {
+  "id": "a6f0f203-179e-4b34-892a-8dc5966eb962",
+  "bytes": 2827832,
+  "sha256": "3d5b0622c0c53e11478d25f436ba5c22bdd469964d14c2646930cd1200233ece"
+ },
+ "04-22-19_05.35_783_Mixed7_25degC_Turnigy_Graphene.mat": {
+  "id": "f6a8473b-b57c-4aaf-a07e-874cf9a1f07f",
+  "bytes": 2714780,
+  "sha256": "174adae1a6ea7a7096de5c8ecb082dcc898687ca5cf32e043b9a3f06e4fcfb19"
+ },
+ "04-22-19_11.08_783_Mixed8_25degC_Turnigy_Graphene.mat": {
+  "id": "515e9ce5-fdd5-44d8-83f7-b5d03c864c41",
+  "bytes": 3073709,
+  "sha256": "d7f2a18adf0bd8c124436f61fe8477382e605394d052ec0f8d0516428853c924"
+ },
+ "04-28-19_16.22_787_HPPC_25degC_Turnigy_Graphene.mat": {
+  "id": "da6682c7-735d-4df6-9da8-08cabfef0d0c",
+  "bytes": 667626,
+  "sha256": "9ae0404889549128f99b6519ae4aecf032a5632e319487988967c5ba6091fb2e"
+ },
+ "05-17-19_17.50_800_HPPC_10degC_Turnigy_Graphene.mat": {
+  "id": "f249efe0-fa6b-4e1a-af6b-f79834c3d384",
+  "bytes": 699689,
+  "sha256": "662437cdbb6d692cd65e21863e002698a5a1083e64425e05efb2e4810562ed74"
+ },
+ "05-19-19_00.46_800_C20DisCh_10degC_Turnigy_Graphene.mat": {
+  "id": "3364f7c2-438e-4481-8da9-c0ec8e51049a",
+  "bytes": 74510,
+  "sha256": "46a5e5c6f1860b99ce3e585ec36f6b92077f85320346dc61a6861f203f6d5b90"
+ },
+ "05-21-19_14.43_802_UDDS_10degC_Turnigy_Graphene.mat": {
+  "id": "6ed330e9-28a1-45d2-bdb7-cb0a7ec8355e",
+  "bytes": 4844355,
+  "sha256": "b3a508b263fa6dd9fa4fd32bb9783a615085a1b57ba073bf1707a49a4177a0cb"
+ },
+ "05-22-19_00.36_802_HWFET_10degC_Turnigy_Graphene.mat": {
+  "id": "83f1ec43-4e57-4fa9-9397-d7cd8907ff6e",
+  "bytes": 1728318,
+  "sha256": "dac0904ca8429228d90b7165f5d60490fb54b8d9e08bf7dc12e08b9ff0426240"
+ },
+ "05-22-19_05.17_802_LA92_10degC_Turnigy_Graphene.mat": {
+  "id": "7ce99b1c-2ad0-4eb2-a798-b3c95432398f",
+  "bytes": 2696138,
+  "sha256": "cfad0213d233e0143d59e22363ceef2199e5c9d33a529bdcd478a771e339b814"
+ },
+ "05-22-19_11.26_802_US06_10degC_Turnigy_Graphene.mat": {
+  "id": "8efd57c5-fc92-4e8f-ac6e-5940b44beaba",
+  "bytes": 1462884,
+  "sha256": "442484b9f3abc3b6c5f3a40f3d318b5f7844811fbc30b8949c8cd91973aef641"
+ },
+ "05-22-19_15.21_802_Mixed1_10degC_Turnigy_Graphene.mat": {
+  "id": "f49485cf-18c8-41ad-adfc-cadb5b4a62e1",
+  "bytes": 2780876,
+  "sha256": "3721387db3eaed64c43601e4d1c0e8dcf3f75596151050553884e4a57b8a0e63"
+ },
+ "05-22-19_21.38_802_Mixed2_10degC_Turnigy_Graphene.mat": {
+  "id": "ee33b165-a679-4741-a439-7c641b1e6504",
+  "bytes": 2777111,
+  "sha256": "c03915c28b21d8c7ef9e9d3b27ed99fb6de7834aabec88b31718b134be14051e"
+ },
+ "05-23-19_08.30_806_Mixed3_10degC_Turnigy_Graphene.mat": {
+  "id": "6a8b466c-9647-4330-8c53-35bcad1856e9",
+  "bytes": 2528228,
+  "sha256": "61edf95d8765b32d750603364ef5d61ca3832d2a212158bd2418699466e9396c"
+ },
+ "05-23-19_14.25_806_Mixed4_10degC_Turnigy_Graphene.mat": {
+  "id": "24ee21b2-9ce7-436c-82df-7a3d6d6a2127",
+  "bytes": 2590779,
+  "sha256": "aff1e587a43116ea4a644ed1f9aebfdb39f66f23aa0a4990e48a83cdc666361e"
+ },
+ "05-23-19_20.23_806_Mixed5_10degC_Turnigy_Graphene.mat": {
+  "id": "e82d16d3-b47b-4291-8e86-a2672f30d868",
+  "bytes": 2636853,
+  "sha256": "244b4025a2f13a24e4592c4d9e5a37810044b3ce160e7cbdc22adc70220cc6d4"
+ },
+ "05-24-19_02.28_806_Mixed6_10degC_Turnigy_Graphene.mat": {
+  "id": "ceacd536-7c66-43da-8fb3-a26d121848d9",
+  "bytes": 2573546,
+  "sha256": "82a753d63e486f3c4accacf85ff545d4a2d9ba068f6c1e380e5a121a9f93a9ec"
+ },
+ "05-24-19_08.29_806_Mixed7_10degC_Turnigy_Graphene.mat": {
+  "id": "183d918a-fd62-4709-b1ef-ae9fb7da03b2",
+  "bytes": 2465277,
+  "sha256": "2d949836547bdf04bacb73754a41581a7811f1237cec9463d980ca74303a5628"
+ },
+ "05-24-19_14.16_806_Mixed8_10degC_Turnigy_Graphene.mat": {
+  "id": "3adc54c0-afdd-4a02-97b3-efd07e823149",
+  "bytes": 2715695,
+  "sha256": "956ea86b5eb5b2d8b31fab4b0ade3401d288675253a6cde335a6278a40694447"
+ },
+ "05-28-19_19.07_815_HPPC_0degC_Turnigy_Graphene.mat": {
+  "id": "c6f371fd-0c5a-46f4-b6db-de1638568dd8",
+  "bytes": 741470,
+  "sha256": "bdac065ae31b960a12a986c17ab2893bfb740453ba021db4ce3c3c5827ad9fb8"
+ },
+ "05-31-19_14.29_820_C20DisCh_0degC_Turnigy_Graphene.mat": {
+  "id": "49fa06e1-cdbc-4782-858b-e2c4635055fc",
+  "bytes": 73752,
+  "sha256": "03e84d23c8b0f76c69a2094f03c08953f5226b0934a836c8d3d346c88ab6896c"
+ },
+ "06-02-19_19.07_825_UDDS_0degC_Turnigy_Graphene.mat": {
+  "id": "92084685-81de-4716-a9d6-9ea6a4ef782a",
+  "bytes": 6122561,
+  "sha256": "e517d064786f8a03ef36c006c172b1f75f3888a75a2d5b21b275277d24a8444d"
+ },
+ "06-03-19_04.13_825_HWFET_0degC_Turnigy_Graphene.mat": {
+  "id": "55054e7d-94d3-42b3-b7be-1233888478ab",
+  "bytes": 1854494,
+  "sha256": "f460baade9ff6d2c4fa41b1a780d49d0b58387dda3410504252539d775452e4e"
+ },
+ "06-03-19_09.46_825_LA92_0degC_Turnigy_Graphene.mat": {
+  "id": "681e0e42-7889-4c7a-a9fe-d3c68d852f38",
+  "bytes": 3438754,
+  "sha256": "8a3e55f181e88e9e8b1e3c2bad8310d6b735010b74638ef2d634dbe1b7bad9d4"
+ },
+ "06-03-19_17.31_825_US06_0degC_Turnigy_Graphene.mat": {
+  "id": "36ddacbe-33c2-405c-8a7a-f574571f6ae6",
+  "bytes": 1717292,
+  "sha256": "383bea5c8079b40cd7753d9a0cfb409d1651b7ec928ec432dd802cbd7e7fa212"
+ },
+ "06-03-19_21.51_825_Mixed1_0degC_Turnigy_Graphene.mat": {
+  "id": "76930679-ecda-442a-bece-133e25ad64a3",
+  "bytes": 3198735,
+  "sha256": "ac40e42e33de1109e2033295073863c09c4fbc57cff0c5e57351683fad7e085f"
+ },
+ "06-04-19_21.45_833_Mixed3_0degC_Turnigy_Graphene.mat": {
+  "id": "6ace4f9c-986a-4b0a-a493-ccfe5af4c930",
+  "bytes": 3248878,
+  "sha256": "b9175bedf0055ba4e85f337e078508c8eb0e71c20afe295a0da9d4b5024ff0de"
+ },
+ "06-05-19_03.51_833_Mixed4_0degC_Turnigy_Graphene.mat": {
+  "id": "c6ffc48e-386c-43d0-9655-b4a319a6f3f5",
+  "bytes": 3258950,
+  "sha256": "ca2268b38dec1a74b763417a9ef3e9d0c7d0d2c8445373d22205312298c30c66"
+ },
+ "06-05-19_09.55_833_Mixed5_0degC_Turnigy_Graphene.mat": {
+  "id": "9381aa38-5817-45f9-8a23-242940e3b285",
+  "bytes": 3280281,
+  "sha256": "2b47a5edc59672d7eb4d26a74b49a773139464801be7bc5bf4b65a38f2237357"
+ },
+ "06-05-19_16.03_833_Mixed6_0degC_Turnigy_Graphene.mat": {
+  "id": "b4f53c09-3770-48d8-a747-03821f1f66f5",
+  "bytes": 3229622,
+  "sha256": "00ecad2afc291fc0dca0973b41f459dbdc930ea304bd9c6ac60b886f5196d7a5"
+ },
+ "06-05-19_22.05_833_Mixed7_0degC_Turnigy_Graphene.mat": {
+  "id": "97ff5cb5-df81-47a0-8001-047b33a55a8d",
+  "bytes": 3271429,
+  "sha256": "7260394719b35a4b2b4a1ba3dba1c68e30de26a813aa5793c1b366bcb4ea45dd"
+ },
+ "06-06-19_04.12_833_Mixed8_0degC_Turnigy_Graphene.mat": {
+  "id": "7e84b40c-74d6-4e48-b8af-c49a5f4a0f1f",
+  "bytes": 3238384,
+  "sha256": "268d7436b5b93beefe61cce22089dd5a81860a018a46fd7bb01abd8d9b156016"
+ },
+ "06-14-19_17.43_848_HPPC_-10degC_Turnigy_Graphene.mat": {
+  "id": "f996e671-60dd-458b-a366-30e9fb8470ca",
+  "bytes": 674417,
+  "sha256": "0a001331f8caff5c1562ce0e34c04169e0e254761d386def458e80dfe5568788"
+ },
+ "06-16-19_00.30_848_C20DisCh_-10degC_Turnigy_Graphene.mat": {
+  "id": "3a54a735-5769-4bb1-8618-8ab35dc7bea5",
+  "bytes": 72239,
+  "sha256": "af7164895482c4b52be169c3962438de94e7b770b2848ce98b4a10e00dd25f57"
+ },
+ "06-23-19_16.50_860_UDDS_-10degC_Turnigy_Graphene.mat": {
+  "id": "48148867-aa60-4045-a0df-f1186d4ecaaf",
+  "bytes": 6177759,
+  "sha256": "0ddb96a6fd610e99b1a5dbc2faf637c601a6bbe88988bbe4a8e71b3653d3e3e7"
+ },
+ "06-24-19_02.39_860_HWFET_-10degC_Turnigy_Graphene.mat": {
+  "id": "1d778eb4-d5a0-457c-86dd-a2d17bd99378",
+  "bytes": 2051133,
+  "sha256": "06d855df7a1913f032e259004d54a8d986e1c438332216a086ffff5b179e0ecc"
+ },
+ "06-24-19_08.01_860_LA92_-10degC_Turnigy_Graphene.mat": {
+  "id": "d4703b85-8492-40bf-8e5b-e764836acf09",
+  "bytes": 3929761,
+  "sha256": "83369b28856c3b1aa7de052cc8c060bb7e1bab13bee25da24943f8da0a4df02a"
+ },
+ "06-24-19_15.13_860_US06_-10degC_Turnigy_Graphene.mat": {
+  "id": "df34b266-54f4-4de1-a19a-445bd79d6636",
+  "bytes": 1623684,
+  "sha256": "6d2a377f183eb934d86591cf7dd42647538029a48dd8f7e047d2889e5feb8ea4"
+ },
+ "06-24-19_19.55_860_Mixed1_-10degC_Turnigy_Graphene.mat": {
+  "id": "34796d06-0ba4-4314-bb7e-dcb127a64fff",
+  "bytes": 2988058,
+  "sha256": "cb5227bf2468ed1fb971311a794823ba7d2336c96476a36f20f1bd810d2d4b3b"
+ },
+ "06-25-19_02.12_860_Mixed2_-10degC_Turnigy_Graphene.mat": {
+  "id": "bc8e3640-b993-40d2-9b8c-75ec91ba51eb",
+  "bytes": 3131205,
+  "sha256": "b7686ffe9666025a2554d9c32e12da8542a1eb67bba242fbb66baefc0fb8688e"
+ },
+ "06-25-19_13.33_864_Mixed3_-10degC_Turnigy_Graphene.mat": {
+  "id": "9acca3c7-9075-4045-a7cb-d81f9fad9e50",
+  "bytes": 2744412,
+  "sha256": "570fd4c7f9380678c5eea95ecfd95f7a52fb89b4a4acc27fa5842416286e67e1"
+ },
+ "06-25-19_19.36_864_Mixed4_-10degC_Turnigy_Graphene.mat": {
+  "id": "7c309fc3-f739-40e3-b454-097727dade3b",
+  "bytes": 3019537,
+  "sha256": "74218272a2cf7e85a80bfa8d2573e6834961e000f7ca43c209a784b5ce343c7d"
+ },
+ "06-26-19_01.49_864_Mixed5_-10degC_Turnigy_Graphene.mat": {
+  "id": "1e2f1e98-af32-47f9-a036-bd1481776722",
+  "bytes": 139261,
+  "sha256": "e4db0b9d1dd2c1abeedf8c288a637407bef583f3df2116bfc6f22fb5e80f921d"
+ },
+ "06-26-19_07.53_864_Mixed6_-10degC_Turnigy_Graphene.mat": {
+  "id": "b4316669-4b86-4a13-bff1-833f7d366c17",
+  "bytes": 3034125,
+  "sha256": "089754d109f8973d0c6d3fbdbcacb2562f43862bf6253379443548fe73a562e6"
+ },
+ "06-26-19_14.10_864_Mixed7_-10degC_Turnigy_Graphene.mat": {
+  "id": "b85b95c1-67a0-4704-8c3c-46a84e6155b1",
+  "bytes": 2921763,
+  "sha256": "93b6b30f2ceaf5db004ee63e105502e8cdf76f835d375e68fae95faa9ced9106"
+ },
+ "06-26-19_20.20_864_Mixed8_-10degC_Turnigy_Graphene.mat": {
+  "id": "ce5e2f1e-60eb-4fc8-b45f-92d4c00f8fb1",
+  "bytes": 3225555,
+  "sha256": "ed1b1cef3db9b575a7a5cc8700ec2c8eb83b7e076fac4ecd681a10af8757274a"
+ }
+}

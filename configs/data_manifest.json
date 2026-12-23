@@ -34,5 +34,13 @@
     "bytes": 115155017,
     "sha256": "bad07e9df0ccd5b3e7805f2296b5d61a43c2013b56a7fd87b83d8744fa453f25",
     "downloaded": "2026-12-23"
+  },
+  "turnigy": {
+    "title": "Turnigy Graphene 5000mAh 65C Li-ion Battery Data, V1, doi:10.17632/4fx8cjprxm.1",
+    "licence": "CC BY 4.0",
+    "url": "https://data.mendeley.com/public-files/datasets/4fx8cjprxm/files/{id}/file_downloaded",
+    "files": "turnigy_files.json",
+    "bytes": 173877691,
+    "downloaded": "2026-12-23"
   }
 }

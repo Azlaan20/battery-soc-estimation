@@ -2,6 +2,8 @@
 
 python scripts/freeze.py --write     before the held-out run
 python scripts/freeze.py             afterwards: fails if one of the files is no longer the same
+
+This is the freeze of the fourth protocol. That of the third one belongs to the tag v0.4.0.
 """
 
 from __future__ import annotations
@@ -13,10 +15,12 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-TARGET = ROOT / "configs" / "freeze_v3.json"
+TARGET = ROOT / "configs" / "freeze_v4.json"
 FILES = (
-    "docs/PROTOCOL_V3.md",
-    "configs/samsung_benchmark.json",
+    "docs/PROTOCOL_V4.md",
+    "configs/samsung_benchmark_v4.json",
+    "configs/turnigy_benchmark.json",
+    "configs/turnigy_files.json",
     "configs/data_manifest.json",
     "requirements-lock.txt",
     "scripts/run_lg_benchmark.py",
