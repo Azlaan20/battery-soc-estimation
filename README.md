@@ -18,6 +18,16 @@ The full workflow a battery-management-system engineer follows, end to end:
 
 **New in 0.4:** the filter estimates the offset of the current sensor, scored on a third cell.
 
+## At a glance
+
+| | |
+|---|---|
+| **Goal** | Estimate how full a lithium-ion battery is, which cannot be measured directly |
+| **My role** | Solo project, developed with AI-assisted programming tools |
+| **Result** | Average error 1.24 percentage points on 36 drive cycles of a real cell between -10 and 25 °C. 7 of 9 limits met, the weak point is the cold |
+| **What I learned** | Kalman filters on a battery model, and automatic tests with GitHub Actions |
+| **Technology stack** | Python, NumPy, SciPy, GitHub Actions |
+
 ## Results on measured cells
 
 **Third test (Samsung 30T, 53 held-out drive cycles, scored once):**
