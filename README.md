@@ -16,7 +16,24 @@ The full workflow a battery-management-system engineer follows, end to end:
 
 **New in 0.3:** a better model, scored on a second cell it had never seen.
 
+**New in 0.4:** the filter estimates the offset of the current sensor, scored on a third cell.
+
 ## Results on measured cells
+
+**Third test (Samsung 30T, 53 held-out drive cycles, scored once):**
+
+| Mean of 36 cycles, -10 to 25 °C | Plain EKF | With offset state | Limit | |
+|---|---|---|---|---|
+| SOC RMSE | 1.20 pp | **1.24 pp** | 1.5 pp | met |
+| 95 % band holds, sensor errors and wrong start | 86 % | **91 %** | 90 % | **met**, the point missed before |
+| SOC RMSE in the same case | 2.23 pp | **2.08 pp**, worst cycle 5.7 | 2.0 pp, 4.0 | **missed** |
+| better than coulomb counting at each temperature | not at -10 °C | not at -10 °C | yes | **missed** |
+
+7 of 9 criteria are met. The new state does what it was made for: with sensor errors it has a lower error than the plain EKF in **all 36 cycles**. What remains is the cold: at -10 °C the estimate is up to 5 pp too low ([protocol](docs/PROTOCOL_V3.md), [evaluation](docs/EVALUATION.md#9-third-protocol-samsung-30t-53-held-out-cycles)).
+
+<p align="center"><img src="docs/figures/measured/samsung.png" width="820"></p>
+
+*Each point is one held-out drive cycle, bars are means. Data: Samsung INR21700 30T 3Ah Li-ion Battery Data, P. Kollmeyer, [doi:10.17632/9xyvy2njj3.2](https://doi.org/10.17632/9xyvy2njj3.2), CC BY 4.0.*
 
 **Second test (Panasonic 18650PF, 35 held-out drive cycles, scored once):**
 
@@ -143,7 +160,7 @@ pip install -e ".[dev]"
 pytest -q                                   # ~2 min, with an extract of the measured data
 python scripts/run_experiments.py           # simulation: all figures + results.json (~30 s)
 
-python scripts/download_data.py             # 660 MB, three public datasets, checked with SHA-256
+python scripts/download_data.py             # 770 MB, four public datasets, checked with SHA-256
 python scripts/run_lg_benchmark.py --split heldout --out out/lg.json
 python scripts/run_oxford_benchmark.py --split heldout --out out/oxford.json
 ```
@@ -158,13 +175,14 @@ t, speed, i = drive_cycle_current(cell.capacity_ah)
 soc_true, _, _, v = simulate(cell, i, dt=1.0, z0=0.9)
 i_meas, v_meas = measure(i, v)
 est = run(EKF(cell, z0=0.5, dt=1.0, adaptive=True), i_meas, v_meas)
-print(est.x[-1])    # [SOC, v1, v2, resistance factor]
+print(est.x[-1])  # [SOC, v1, v2, resistance factor]
 ```
 
 ## Limitations and next steps
 
-- One LG cell, one Panasonic cell and one Oxford cell type. No LFP, no packs.
-- No hysteresis. No state for a sensor offset, which is why the filter is too sure of itself when the sensors are off.
+- One LG, one Panasonic and one Samsung cell, and one Oxford cell type. No LFP, no packs.
+- No hysteresis. The offset state is off by default (`offset=True` turns it on). An offset of the voltage or temperature sensor is still unknown to the filter.
+- Cold cells under high load: the weakest point on all three cells.
 - The sensor errors in the measured-data tests were added by calculation.
 - Offline research code, not for use in a battery management system.
 - No independent person has reviewed the protocol or the interpretation yet.

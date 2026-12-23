@@ -14,6 +14,9 @@ import numpy as np
 CLEAN, ERRORS, WRONG_START = "clean", "sensor_errors", "sensor_errors_wrong_start"
 
 
+PRIMARY = "ekf"  # the estimator of the second protocol. The third one names its own with --estimator
+
+
 def table(path: Path) -> list[dict]:
     return json.loads(path.read_text())["cycles"]
 
@@ -71,15 +74,28 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("result", type=Path)
     ap.add_argument("old_model", type=Path, nargs="?")
+    ap.add_argument("--estimator", default=PRIMARY)
     ap.add_argument("--out", type=Path)
     args = ap.parse_args()
     rows = table(args.result)
-    report: dict = {e: criteria(rows, e) for e in ("ekf", "ekf_adaptive_resistance")}
+    report: dict = {e: criteria(rows, e) for e in dict.fromkeys((args.estimator, "ekf", "ekf_adaptive_resistance"))}
     report["intervals_mean_rmse_pp"] = {
-        f"{group} {s}": interval(pick(rows, s, "ekf", group, "rmse_pp").values())
+        f"{group} {s}": interval(pick(rows, s, args.estimator, group, "rmse_pp").values())
         for group in ("main", "edge")
         for s in (CLEAN, WRONG_START)
     }
+    if args.estimator != PRIMARY:
+        report["comparison"] = {
+            f"{group} {s}": {
+                e: {
+                    k: round(float(np.mean(list(pick(rows, s, e, group, k).values()))), 3)
+                    for k in ("rmse_pp", "coverage95", "interval_half_width_pp")
+                }
+                for e in (args.estimator, PRIMARY)
+            }
+            for group in ("main", "edge")
+            for s in dict.fromkeys(r["scenario"] for r in rows if r["estimator"] == args.estimator)
+        }
     if args.old_model:
         old = table(args.old_model)
         report["old_model_ekf"] = criteria(old, "ekf")

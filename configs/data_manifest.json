@@ -25,5 +25,14 @@
     "bytes": 190413325,
     "sha256": "0098dc90cfb645beb7a1daff1d9721f7eebfa85dca272e5f6adb6e6ca46c14d8",
     "downloaded": "2026-12-22"
+  },
+  "samsung": {
+    "title": "Samsung INR21700 30T 3Ah Li-ion Battery Data, V2, doi:10.17632/9xyvy2njj3.2",
+    "licence": "CC BY 4.0",
+    "url": "https://data.mendeley.com/public-api/zip/9xyvy2njj3/download/2",
+    "file": "9xyvy2njj3-2.zip",
+    "bytes": 115155017,
+    "sha256": "bad07e9df0ccd5b3e7805f2296b5d61a43c2013b56a7fd87b83d8744fa453f25",
+    "downloaded": "2026-12-23"
   }
 }

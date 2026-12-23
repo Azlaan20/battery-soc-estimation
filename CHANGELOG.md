@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 (December 2026)
+
+### Added
+- Optional state for the offset of the current sensor and an unknown gain error carried in the covariance
+- Reader for the Samsung 30T data, third protocol with a fingerprint, one held-out score
+
+### Result
+- On a third cell 7 of 9 criteria are met. The coverage with sensor errors is now 0.91, limit 0.90. Missed: mean and worst error with sensor errors and a wrong start (2.08 and 5.7 pp), and the comparison with coulomb counting at -10 °C. The earlier results stay as they are
+
 ## 0.3.0 (December 2026)
 
 ### Added
