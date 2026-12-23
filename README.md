@@ -18,6 +18,8 @@ The full workflow a battery-management-system engineer follows, end to end:
 
 **New in 0.4:** the filter estimates the offset of the current sensor, scored on a third cell.
 
+**New in 0.5:** a filter for model errors that last, scored on a fourth cell. It is no improvement, so the filter of 0.4 stays the recommended one.
+
 ## At a glance
 
 | | |
@@ -29,6 +31,22 @@ The full workflow a battery-management-system engineer follows, end to end:
 | **Technology stack** | Python, NumPy, SciPy, GitHub Actions |
 
 ## Results on measured cells
+
+**Fourth test (Turnigy Graphene, 47 held-out drive cycles, scored once):**
+
+| Mean of 37 cycles, -10 to 25 °C | Plain EKF | With offset state | New: fading model errors | Limit |
+|---|---|---|---|---|
+| SOC RMSE | 0.94 pp | 1.09 pp | 1.11 pp | 1.5 pp |
+| the same with sensor errors and wrong start | 1.00 pp, worst 1.8 | 0.87 pp, worst 2.2 | 0.87 pp, worst 2.5 | 2.0 pp, 4.0 |
+| better than coulomb counting at each temperature | yes | yes | yes | yes |
+| cycles that leave the 5 pp band again | 0 | 0 | **2, missed** | 0 |
+| criteria met | 9 of 9 | 9 of 9 | **8 of 9** | 9 |
+
+The new filter was built because of the two misses on the Samsung cell. On this cell it is not better than the old one, and its band is 24 % wider. On the Samsung cycles, which were known already, it is **worse** (2.41 instead of 2.08 pp). **So those two misses stay.** The Turnigy cell is easier: its model is off by 18 mV, the Samsung model by 33 mV ([protocol](docs/PROTOCOL_V4.md), [evaluation](docs/EVALUATION.md#10-fourth-protocol-turnigy-graphene-47-held-out-cycles)).
+
+<p align="center"><img src="docs/figures/measured/turnigy.png" width="820"></p>
+
+*Each point is one held-out drive cycle, bars are means. Data: Turnigy Graphene 5000mAh 65C Li-ion Battery Data, P. Kollmeyer and M. Skells, [doi:10.17632/4fx8cjprxm.1](https://doi.org/10.17632/4fx8cjprxm.1), CC BY 4.0.*
 
 **Third test (Samsung 30T, 53 held-out drive cycles, scored once):**
 
@@ -190,9 +208,9 @@ print(est.x[-1])  # [SOC, v1, v2, resistance factor]
 
 ## Limitations and next steps
 
-- One LG, one Panasonic and one Samsung cell, and one Oxford cell type. No LFP, no packs.
+- One LG, one Panasonic, one Samsung and one Turnigy cell, and one Oxford cell type. No LFP, no packs.
 - No hysteresis. The offset state is off by default (`offset=True` turns it on). An offset of the voltage or temperature sensor is still unknown to the filter.
-- Cold cells under high load: the weakest point on all three cells.
+- Cold cells under high load: the weakest point on all four cells.
 - The sensor errors in the measured-data tests were added by calculation.
 - Offline research code, not for use in a battery management system.
 - No independent person has reviewed the protocol or the interpretation yet.

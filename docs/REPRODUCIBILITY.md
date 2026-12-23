@@ -22,6 +22,7 @@ pytest -q
 | Panasonic cell, held out | the two commands at the end of [PROTOCOL_V2.md](PROTOCOL_V2.md) | 10 minutes each, 10 processes |
 | criteria | `python scripts/evaluate_v2.py results/panasonic_heldout.json results/panasonic_heldout_v1_model.json` | 1 s |
 | Samsung cell, held out | the commands at the end of [PROTOCOL_V3.md](PROTOCOL_V3.md) | not timed on a quiet computer |
+| Turnigy cell, held out | the commands at the end of [PROTOCOL_V4.md](PROTOCOL_V4.md) | about 45 minutes, 4 to 5 processes, computer in use |
 | files unchanged since the freeze | `python scripts/freeze.py` | 1 s |
 | Figures | `python scripts/plot_measured.py` | 10 s |
 

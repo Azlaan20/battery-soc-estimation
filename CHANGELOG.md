@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.5.0 (December 2026)
+
+### Added
+- `FadingErrorEKF`: model errors that last for minutes as two states
+- Reader for the Turnigy Graphene data, fourth protocol with a fingerprint, one held-out score
+
+### Result
+- On a fourth cell the new filter meets 8 of 9 criteria, the filter of 0.4 and the plain EKF meet 9 of 9. It also missed H8: not more accurate than the filter of 0.4, and its band is 24 % wider
+- On the known Samsung cycles it is worse, so L2 and L6 stay missed there. Recommended is still the filter with the offset state
+
 ## 0.4.0 (December 2026)
 
 ### Added
