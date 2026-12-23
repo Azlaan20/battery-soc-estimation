@@ -20,7 +20,7 @@ from pathlib import Path
 
 import numpy as np
 
-from socest import EKF, UKF, Tuning, coulomb_counting
+from socest import EKF, UKF, FadingErrorEKF, Tuning, coulomb_counting
 from socest.datasets import LGArchive
 from socest.identify_lab import identify_pulses, ocv_from_slow_cycle, refine_on_cycles, to_params
 from socest.lab import SensorFault, open_loop_voltage, run_lab, soc_metrics
@@ -69,7 +69,8 @@ def identify(conf: dict, pool) -> tuple[ThermalModel, dict]:
         report[str(t)] = [{k: round(float(v), 6) for k, v in vars(p).items() if np.isfinite(v)} for p in levels]
     model, out = ThermalModel(np.array(temps), sets), {"slow_cycle": info, "pulse_levels": report}
     if "refine_on_cycles" in c:  # second protocol
-        cases = [(t, n, conf["dt_s"]) for t in chamber for n in c["refine_on_cycles"]]
+        damaged = c.get("damaged_cycles", [])
+        cases = [(t, n, conf["dt_s"]) for t in chamber for n in c["refine_on_cycles"] if [t, n] not in damaged]
         records = list(pool.map(load_one, cases))
         model, out["refined_on_cycles"] = refine_on_cycles(model, records, [known.get(str(t), q) for t, _, _ in cases])
     return model, out
@@ -107,7 +108,7 @@ def run_case(args) -> list[dict]:
                 m = soc_metrics(rec.t, soc, ref, None, SKIP)
             else:
                 th = ThermalModel(model.temperatures, [replace(s, capacity_ah=cap) for s in model.sets])
-                cls = {"ekf": EKF, "ukf": UKF}[e["kind"]]
+                cls = {"ekf": EKF, "ukf": UKF, "fading": FadingErrorEKF}[e["kind"]]
                 tu = Tuning(**{**conf["tuning"], **e.get("tuning", {})})
                 f = cls(
                     th.at(23.9),

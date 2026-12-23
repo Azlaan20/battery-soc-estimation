@@ -1,7 +1,7 @@
 """socest: Li-ion state-of-charge estimation with identified 2RC models."""
 
 from .cell import CellParams, simulate
-from .estimators import EKF, UKF, Tuning, coulomb_counting, run
+from .estimators import EKF, UKF, FadingErrorEKF, Tuning, coulomb_counting, run
 from .identify import identify_hppc
 from .profiles import drive_cycle_current, hppc_profile
 from .sensors import SensorErrors, measure
@@ -10,6 +10,7 @@ __all__ = [
     "EKF",
     "UKF",
     "CellParams",
+    "FadingErrorEKF",
     "SensorErrors",
     "Tuning",
     "coulomb_counting",
@@ -20,4 +21,4 @@ __all__ = [
     "run",
     "simulate",
 ]
-__version__ = "0.1.0"
+__version__ = "0.5.0"

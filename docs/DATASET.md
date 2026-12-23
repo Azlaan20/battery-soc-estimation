@@ -37,6 +37,17 @@ A fourth one for the third protocol:
 | Tests used | C/20 cycle at 25 °C, pulse tests, driving profiles at -20, -10, 0, 10, 25 and 40 °C |
 | Gaps | pulse tests as for the Panasonic cell. Three logs at 40 °C are damaged: a log counts up to its first defect, and one cycle is left out ([PROTOCOL_V3.md](PROTOCOL_V3.md)) |
 
+A fifth one for the fourth protocol:
+
+| | Turnigy Graphene 5000mAh 65C |
+|---|---|
+| Source | [doi:10.17632/4fx8cjprxm.1](https://doi.org/10.17632/4fx8cjprxm.1), Mendeley Data V1 |
+| Authors | P. Kollmeyer and M. Skells, tests at McMaster University |
+| Licence | CC BY 4.0 |
+| Cell | **one** 5 Ah pouch cell for models and drones |
+| Tests used | slow cycle at 25 °C, pulse tests, driving profiles at -10, 0, 10, 25 and 40 °C |
+| Gaps | four drive logs are left out: three damaged ones at 25 °C, and one at -10 °C that ends after 8 minutes ([PROTOCOL_V4.md](PROTOCOL_V4.md)) |
+
 ## Attribution
 
 *LG 18650HG2 Li-ion Battery Data*, Mendeley Data, V2, 2020, CC BY 4.0. Changes here: resampled to 1 s (0.5 s for pulses), sign of the current reversed, incomplete rows dropped.
@@ -45,6 +56,8 @@ A fourth one for the third protocol:
 Phillip Kollmeyer, *Panasonic 18650PF Li-ion Battery Data*, Mendeley Data, V1, 2018, CC BY 4.0. Changes here: resampled to 1 s, sign of the current reversed. `results/panasonic_*.json` hold values calculated from it.
 
 Phillip Kollmeyer, *Samsung INR21700 30T 3Ah Li-ion Battery Data*, Mendeley Data, V2, CC BY 4.0. Changes here: resampled to 1 s, sign of the current reversed. `results/samsung_*.json` hold values calculated from it.
+
+Phillip Kollmeyer and Michael Skells, *Turnigy Graphene 5000mAh 65C Li-ion Battery Data*, Mendeley Data, V1, CC BY 4.0. Changes here: resampled to 1 s, sign of the current reversed. `results/turnigy_*.json` hold values calculated from it.
 
 Christoph Birkl, *Oxford Battery Degradation Dataset 1*, University of Oxford, 2017, ODbL 1.0. See also C. Birkl, *Diagnosis and Prognosis of Degradation in Lithium-Ion Batteries*, PhD thesis, University of Oxford, 2017.
 The raw file is not redistributed. The result files `results/oxford_*.json` hold capacities taken from it and stay under the ODbL.

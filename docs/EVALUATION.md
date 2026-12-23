@@ -201,4 +201,48 @@ L4 was missed on the Panasonic cell, because the filter knew nothing about an of
 
 **Recommended estimator:** the EKF with offset state, for cells with a model identified at the temperature of use. Below 0 °C its band must not be trusted.
 
+## 10. Fourth protocol: Turnigy Graphene, 47 held-out cycles
+
+L2 and L6 were missed on the Samsung cell. `ekf_fading` was made for this: it carries model errors that last for minutes ([PROTOCOL_V4.md](PROTOCOL_V4.md), frozen in `configs/freeze_v4.json`). Scored once, on a cell of a fourth manufacturer.
+
+| | Criterion | New filter | Met | With offset (0.4) | Plain EKF |
+|---|---|---|---|---|---|
+| L1 | measured signals: mean ≤ 1.5 pp, each temperature ≤ 2.5 pp | 1.11 (95 % interval 0.99 to 1.25); up to 1.49 | yes | 1.09; up to 1.41 | 0.94; up to 1.14 |
+| L2 | sensor errors, wrong start: mean ≤ 2.0 pp, worst cycle ≤ 4.0 pp | 0.87 (0.73 to 1.02); 2.5 | yes | 0.87; 2.2 | 1.00; 1.8 |
+| **L3** | within 5 pp after ≤ 600 s (median), 0 cycles never | 5 s; **2** | **no** | 9 s; 0 | 9 s; 0 |
+| L4 | coverage ≥ 0.90 in L1 and L2 | 0.996; 0.997 | yes | 0.994; 0.998 | 0.999; 0.999 |
+| L5 | voltage of the model alone ≤ 40 mV | 18 mV | yes | same model | same model |
+| L6 | sensor errors, right start: better than Coulomb counting at each temperature | yes, 1.6 against 4.2 at -10 °C | yes | yes, 1.3 | yes, 1.3 |
+| L7 | mean at 40 °C ≤ 2.5 pp | 0.76 | yes | 0.73 | 0.52 |
+| L8 | capacity 10 % too high: ≤ 3.5 pp | 2.18 | yes | 2.08 | 2.62 |
+| X1 | invalid steps | 0 | yes | 0 | 0 |
+| **H8** | against `ekf_offset` after a wrong start: lower mean error, band not wider | 0.871 against 0.869 pp; band ±3.90 against ±3.13 pp | **no** | | |
+
+37 cycles from -10 to 25 °C, 10 at 40 °C for L7. Numbers: `results/turnigy_criteria.json`. The two older filters were not the subject of the protocol, but ran in the same scored run.
+
+![Error and coverage of three filters](figures/measured/turnigy.png)
+
+**The new filter is no improvement.** Its error is the same as with the offset state (difference 0.00 pp, interval -0.08 to +0.08). It is better at 0 °C and worse at -10 °C.
+
+**Why L3 is missed.** In two short cycles at -10 °C, HWFET and US06, the estimate leaves the 5 pp band again near the end (5.6 and 5.4 pp). The other filters stay at 4.5 pp or below.
+
+**The band is too cautious here.** A 95 % band should hold 95 % of the time, not 99.7 %. The noise was chosen for cells with a worse model. So L4 is met on this cell, but it does not show that the width is right.
+
+**This cell is easier.** The model alone is off by 18 mV, on the Samsung cell by 33 mV. L2 and L6 are met here by all three filters, so the reason is the cell and not the new filter.
+
+### The Samsung cycles again
+
+Known cycles, therefore no fresh test (`results/samsung_heldout_v4.json`).
+
+| Samsung, mean of 36 cycles | With offset (0.4) | New filter |
+|---|---|---|
+| L1 measured signals | 1.24 pp | **1.57 pp, over the limit** |
+| L2 sensor errors, wrong start | 2.08 pp; worst 5.7 | 2.41 pp; worst 5.6 |
+| L4 coverage | 0.957; 0.910 | 0.928; **0.849, below the limit** |
+| L6 at -10 °C, counting gives 2.04 pp | 2.48 pp | 3.07 pp |
+
+**L2 and L6 stay missed on this cell, and the new filter makes it worse.** It trusts the voltage more. In the cold the voltage model has a lasting error in one direction, so the estimate is pulled further down (at -10 °C on average 2.4 instead of 2.0 pp too low with clean signals). The development cycles showed the opposite (4.2 → 2.3 pp), but there were only 12 of this cell.
+
+**Recommended estimator:** still `ekf_offset`. What would help below 0 °C is a better cell model, not another filter.
+
 No independent person has reviewed the protocol, the code or the interpretation yet.
