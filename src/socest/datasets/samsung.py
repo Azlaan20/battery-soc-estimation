@@ -17,6 +17,16 @@ from .record import CellRecord, resample
 _NAME = re.compile(r"/(?P<t>-?\d+)degC/[\d-]+_[\d.]+ \d+_(?P<test>.+?)_-?\d+degC_IN21700_30T\.mat$")
 
 
+MAX_HOLE_S = 90.0
+
+
+def usable_rows(time: np.ndarray) -> int:
+    """Rows before the first defect of the log: a hole above 90 s or a clock that runs backwards."""
+    step = np.diff(time)
+    bad = np.flatnonzero((step > MAX_HOLE_S) | (step < 0))
+    return int(bad[0]) + 1 if len(bad) else len(time)
+
+
 class SamsungArchive(LGArchive):
     """Random access to the tests inside the published ZIP file, without unpacking it."""
 
@@ -30,10 +40,14 @@ class SamsungArchive(LGArchive):
     def load(self, temperature: int, test: str, dt: float = 1.0) -> CellRecord:
         """As for the LG cell. In the pulse test the log has a hole of one to two minutes whenever a discharge to the next
         SOC level begins. The charge counter gives the current in it, but the voltage is unknown."""
-        if test != "HPPC" or (temperature, test) not in self._files:
-            return super().load(temperature, test, dt)
         name = f"{test}@{temperature}degC"
+        if (temperature, test) not in self._files:
+            raise KeyError(name)
         m = read_meas(self._zip.read(self._files[(temperature, test)]), name)
+        if test != "HPPC":
+            end = usable_rows(m["Time"])
+            m = {k: v[:end] for k, v in m.items()}
+            return resample(name, m["Time"], -m["Current"], m["Voltage"], m["Battery_Temp_degC"], -m["Ah"], dt)
         on, step = np.abs(m["Current"]) > 0.02, np.diff(m["Time"])
         i = np.flatnonzero((step > 30) & (on[:-1] != on[1:]))
         mean = np.diff(m["Ah"])[i] * 3600 / step[i]

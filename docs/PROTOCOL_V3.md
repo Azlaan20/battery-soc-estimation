@@ -31,7 +31,7 @@ A quarter of the Panasonic and a seventh of the LG cycles were used, 10 °C to -
 | | Cycles, at each of 40, 25, 10, 0, -10 and -20 °C |
 |---|---|
 | Identification | slow cycle at 25 °C, pulse tests, UDDS, Mixed1 and Mixed2 |
-| **Held out** | **HWFET, LA92, US06, Mixed3 to Mixed8**, 54 cycles |
+| **Held out** | **HWFET, LA92, US06, Mixed3 to Mixed8**, 53 cycles (without Mixed5 at 40 °C, see below) |
 
 The test "PausCycl" is not used, as for the LG cell. The parameters come from the identification tests alone, with the procedure of the second protocol.
 
@@ -48,6 +48,16 @@ Reported in addition, without a limit: the width of the band, the plain EKF, UKF
 The held-out set is scored **once**.
 
 **Changed after the first freeze, before any score:** the first start of the run stopped in the pulse test, because the log has holes of up to 135 s. They lie at the start of a discharge, and the charge counter shows that the full current of 0.9 A flowed in them. The reader now fills the current from the counter and marks the voltage as unknown, as it already did for the Panasonic cell. Only identification files were opened for this.
+
+**Changed a second time, again before any score:** the next start stopped at Mixed3 at 40 °C. Three held-out logs at 40 °C are damaged: the clock jumps back or minutes are missing while a current of unknown course flowed. Only time, current and charge around the holes were looked at. The rule for every drive cycle is now: **a log counts up to its first defect** (hole above 90 s, clock running backwards), **and a cycle of which less than half is left is taken out.**
+
+| At 40 °C | Used |
+|---|---|
+| Mixed3 | 2.78 of 2.87 Ah |
+| Mixed4 | 2.87 of 2.87 Ah |
+| Mixed5 | nothing: the hole begins within the first minute |
+
+This touches only L7, the edge temperatures. The main temperatures are complete.
 
 ```bash
 python scripts/download_data.py --only samsung
