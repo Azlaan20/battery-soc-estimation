@@ -26,12 +26,25 @@ A third dataset was added for the second protocol:
 | SOC reference | counted charge and one capacity per temperature series, see [PROTOCOL_V2.md](PROTOCOL_V2.md) |
 | Gaps | the log of the pulse tests misses the first minute of each discharge and five minutes after it. Current there comes from the charge counter, voltage is marked as missing and never filled in |
 
+A fourth one for the third protocol:
+
+| | Samsung INR21700 30T |
+|---|---|
+| Source | [doi:10.17632/9xyvy2njj3.2](https://doi.org/10.17632/9xyvy2njj3.2), Mendeley Data V2 |
+| Author | P. Kollmeyer, tests at McMaster University |
+| Licence | CC BY 4.0 |
+| Cell | **one** new 3 Ah cell made for high power |
+| Tests used | C/20 cycle at 25 °C, pulse tests, driving profiles at -20, -10, 0, 10, 25 and 40 °C |
+| Gaps | pulse tests as for the Panasonic cell. Three logs at 40 °C are damaged: a log counts up to its first defect, and one cycle is left out ([PROTOCOL_V3.md](PROTOCOL_V3.md)) |
+
 ## Attribution
 
 *LG 18650HG2 Li-ion Battery Data*, Mendeley Data, V2, 2020, CC BY 4.0. Changes here: resampled to 1 s (0.5 s for pulses), sign of the current reversed, incomplete rows dropped.
 `tests/fixtures/` holds a shortened extract under the same licence.
 
 Phillip Kollmeyer, *Panasonic 18650PF Li-ion Battery Data*, Mendeley Data, V1, 2018, CC BY 4.0. Changes here: resampled to 1 s, sign of the current reversed. `results/panasonic_*.json` hold values calculated from it.
+
+Phillip Kollmeyer, *Samsung INR21700 30T 3Ah Li-ion Battery Data*, Mendeley Data, V2, CC BY 4.0. Changes here: resampled to 1 s, sign of the current reversed. `results/samsung_*.json` hold values calculated from it.
 
 Christoph Birkl, *Oxford Battery Degradation Dataset 1*, University of Oxford, 2017, ODbL 1.0. See also C. Birkl, *Diagnosis and Prognosis of Degradation in Lithium-Ion Batteries*, PhD thesis, University of Oxford, 2017.
 The raw file is not redistributed. The result files `results/oxford_*.json` hold capacities taken from it and stay under the ODbL.

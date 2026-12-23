@@ -149,7 +149,7 @@ The first test failed at cold and high load. The model now has a resistance that
 
 28 cycles from -10 to 25 °C, 7 at -20 °C for L7. The intervals draw whole cycles again. They describe this one cell, not others. Numbers: `results/panasonic_criteria.json`.
 
-**Eight of nine criteria are met. L4 is missed:** with sensor errors, the 95 % band of the filter holds only 86 % of the samples. The filter does not know about offset errors of the sensors, so it is too sure of itself. A state for the current offset would be the next step.
+**Eight of nine criteria are met. L4 is missed:** with sensor errors, the 95 % band of the filter holds only 86 % of the samples. The filter does not know about offset errors of the sensors, so it is too sure of itself. A state for the current offset came next, see section 9.
 
 **H6 is supported.** On the same cycles the new model lowers the mean RMSE from 1.60 to 0.96 pp. The change is -0.64 pp (95 % interval -0.93 to -0.34), better in 23 of 28 cycles. At -20 °C it falls from 4.17 to 1.80 pp. The old model would have missed L1, L2, L4 and L7 here. It is better in one case: with a capacity that is 10 % too high (1.27 against 1.69 pp).
 
@@ -166,5 +166,39 @@ The first test failed at cold and high load. The model now has a resistance that
 - **Limited independence:** same laboratory group, same tester format, one cell. Two driving profiles of the cell itself are needed for the identification.
 
 These cycles have been seen now as well.
+
+## 9. Third protocol: Samsung 30T, 53 held-out cycles
+
+L4 was missed on the Panasonic cell, because the filter knew nothing about an offset of the current sensor. `ekf_offset` estimates that offset and carries an unknown gain error in its covariance ([PROTOCOL_V3.md](PROTOCOL_V3.md), frozen in `configs/freeze_v3.json`). Scored once, on a cell of a third manufacturer.
+
+| | Criterion | With offset | Met | Plain EKF |
+|---|---|---|---|---|
+| L1 | measured signals: mean ≤ 1.5 pp, each temperature ≤ 2.5 pp | **1.24** (95 % interval 0.93 to 1.61); up to 2.17 | yes | 1.20; up to 2.16 |
+| **L2** | sensor errors, wrong start: mean ≤ 2.0 pp, worst cycle ≤ 4.0 pp | **2.08** (1.67 to 2.55); **5.7** | **no** | 2.23; 5.9 |
+| L3 | within 5 pp after ≤ 600 s (median), 0 cycles never | 46 s; 0 | yes | 46 s; 0 |
+| **L4** | coverage ≥ 0.90 in L1 and L2 | 0.957; **0.910** | **yes** | 0.948; **0.860** |
+| L5 | voltage of the model alone ≤ 40 mV | 33 mV | yes | same model |
+| **L6** | sensor errors, right start: better than Coulomb counting at each temperature | not at -10 °C (2.48 against 2.04) | **no** | not at -10 °C |
+| L7 | mean at -20 and 40 °C ≤ 2.5 pp | 1.05 | yes | 1.04 |
+| L8 | capacity 10 % too high: ≤ 3.5 pp | 2.28 | yes | 2.77 |
+| X1 | invalid steps | 0 | yes | 0 |
+
+36 cycles from -10 to 25 °C, 17 at -20 and 40 °C for L7. Numbers: `results/samsung_criteria.json`.
+
+![Error and coverage with and without the offset state](figures/measured/samsung.png)
+
+**H7 is supported.** With sensor errors the offset state lowers the error by 0.18 pp (interval 0.14 to 0.23) and is better in all 36 cycles. The coverage rises by 5 points (2 to 10). The band becomes about 10 % wider. With clean signals it costs 0.05 pp.
+
+**Why L2 and L6 are missed: the cold, not the sensors.** The three cycles above 4 pp are all at -10 °C, and the estimate is too low there. In the two worst ones it is already 4 pp too low with clean signals, so it is an error of the cell model. Two identification profiles per temperature are not enough for this load. Coulomb counting looks good in L6, because it starts at the right value and a cold cycle lasts only 40 minutes: an offset has little time to add up.
+
+**L4 is met on average only.** In 2 cycles at -10 °C and 2 at 0 °C less than 40 % of the values are inside the band.
+
+**Also seen:**
+
+- **-20 °C with sensor errors and a wrong start:** 2.3 pp on average, 5.9 pp in the worst cycle, coverage 0.81.
+- **A temperature reading 5 K too high:** 2.4 pp, coverage 0.81. The filter does not know this error either. The adaptive EKF does better here (1.9 pp).
+- **The adaptive EKF is worse** than the plain one in all other cases, as on the Panasonic cell.
+
+**Recommended estimator:** the EKF with offset state, for cells with a model identified at the temperature of use. Below 0 °C its band must not be trusted.
 
 No independent person has reviewed the protocol, the code or the interpretation yet.
