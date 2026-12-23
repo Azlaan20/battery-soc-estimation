@@ -101,4 +101,5 @@ def soc_metrics(
         out[f"time_to_stay_within_{limit}pp_s"] = done
     if sd is not None:
         out["coverage95"] = float(np.mean(np.abs(e[w]) <= 1.96 * 100 * sd[w]))
+        out["interval_half_width_pp"] = float(np.mean(1.96 * 100 * sd[w]))  # coverage alone could be bought with this
     return out

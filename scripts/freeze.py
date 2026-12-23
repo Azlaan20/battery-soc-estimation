@@ -13,16 +13,15 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-TARGET = ROOT / "configs" / "freeze_v2.json"
+TARGET = ROOT / "configs" / "freeze_v3.json"
 FILES = (
-    "docs/PROTOCOL_V2.md",
-    "configs/panasonic_benchmark.json",
-    "configs/panasonic_benchmark_v1.json",
-    "configs/lg_benchmark_v2.json",
+    "docs/PROTOCOL_V3.md",
+    "configs/samsung_benchmark.json",
     "configs/data_manifest.json",
     "requirements-lock.txt",
     "scripts/run_lg_benchmark.py",
-    "scripts/run_panasonic_benchmark.py",
+    "scripts/run_samsung_benchmark.py",
+    "scripts/evaluate_v2.py",
     "src/socest/**/*.py",
 )
 

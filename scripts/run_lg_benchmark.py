@@ -109,7 +109,14 @@ def run_case(args) -> list[dict]:
                 th = ThermalModel(model.temperatures, [replace(s, capacity_ah=cap) for s in model.sets])
                 cls = {"ekf": EKF, "ukf": UKF}[e["kind"]]
                 tu = Tuning(**{**conf["tuning"], **e.get("tuning", {})})
-                f = cls(th.at(23.9), sc["start_soc"], rec.dt, tu, adaptive=e.get("adaptive", False))
+                f = cls(
+                    th.at(23.9),
+                    sc["start_soc"],
+                    rec.dt,
+                    tu,
+                    adaptive=e.get("adaptive", False),
+                    offset=e.get("offset", False),
+                )
                 r = run_lab(f, seen, th if e["temperature"] else None)
                 m = soc_metrics(rec.t, r.soc, ref, r.soc_sd, SKIP)
                 m["voltage_rmse_mv"] = float(1e3 * np.sqrt(np.mean(r.voltage_error[rec.t >= SKIP] ** 2)))
