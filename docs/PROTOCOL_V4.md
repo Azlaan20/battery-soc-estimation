@@ -40,6 +40,8 @@ There is no pulse test at -20 °C, so this temperature is left out. Mixed2 is he
 | Mixed1 (identification) | 34 minutes missing after 80 s | taken out |
 | HWFET (held out) | 21 minutes missing after 6 s | taken out, by the rule of the third protocol |
 
+**One more log taken out during the run, before any score.** The run stopped at Mixed5 at -10 °C. That log ends after 8 minutes, and the first 10 minutes of a drive are not scored (rule of the first protocol), so nothing of it is left to score. The check above had looked for holes and not for the length. Then the length of all drive logs was read: all others last 89 minutes or more. Held out are therefore **47** cycles and not 48. No result had been shown or stored in readable form, and the filter was not changed.
+
 In the pulse tests at 10, 25 and 40 °C the log misses the first 2 to 6 minutes of each discharge between two pulses, and at -10 °C 27 minutes of a rest. The charge counter shows a constant current of 1.5 A in them, or none. The reader fills the current from it and marks the voltage as unknown, as for the Samsung cell, where the holes had up to 135 s.
 
 ## Acceptance criteria

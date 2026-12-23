@@ -1,9 +1,9 @@
 {
  "configs/data_manifest.json": "e311be1c7c73708e712f98c8b3c061618e583f8d40b9394593f4affaa74b0762",
  "configs/samsung_benchmark_v4.json": "8a49ed277e8fb872127c9ca8a8e414ba245cf975520d1421c2d9f8536a8a1278",
- "configs/turnigy_benchmark.json": "2b18ff00f07ac8ee0318efd4dcc4cf8c42bd00fa1b6a81774378c767666e51fe",
+ "configs/turnigy_benchmark.json": "bd35ea60bf5aafe53554c80973ed9717bcc892737c232e8bc1971c677522ef27",
  "configs/turnigy_files.json": "2ce264447e0faae38c73b476a48d00751ec76286189fb1b84489a7ab549d9efc",
- "docs/PROTOCOL_V4.md": "d00d18558482e7eb0a13baddb5fd237fee8b8782f811e7af51f02107d81c1d73",
+ "docs/PROTOCOL_V4.md": "26207c7c19c4ae3e961cb73c3fea3f4c0057e583d21fbdd27b80a38ab7c1b236",
  "requirements-lock.txt": "f142b128c84691347a29596df15c976fcdfc8130899fc539f96199fe3fa63b51",
  "scripts/evaluate_v2.py": "bad45972a07ac8b517545cc1fb19945114ced0368b0510fa63557d63037a85a5",
  "scripts/run_lg_benchmark.py": "19c0ab7803699678df2b6b055940818d533849ea55a72389b2cc5a4a3a9f6529",
