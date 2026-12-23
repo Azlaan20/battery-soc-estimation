@@ -28,9 +28,19 @@ The gain is where the criteria were missed: Samsung at -10 °C after a wrong sta
 | | Cycles, at each of 40, 25, 10, 0 and -10 °C |
 |---|---|
 | Identification | slow cycle at 25 °C, pulse tests, UDDS and Mixed1 |
-| **Held out** | **HWFET, LA92, US06, Mixed2 to Mixed8**, 49 cycles (no Mixed2 at 0 °C) |
+| **Held out** | **HWFET, LA92, US06, Mixed2 to Mixed8**, 48 cycles (no Mixed2 at 0 °C, no HWFET at 25 °C) |
 
-There is no pulse test at -20 °C, so this temperature is left out. Mixed2 is held out here, because it is missing at 0 °C and could not be used for the identification at every temperature. Two tests exist twice at 25 °C; the reader takes the one measured within its series. The rules for damaged logs are those of the third protocol. The identification procedure is unchanged.
+There is no pulse test at -20 °C, so this temperature is left out. Mixed2 is held out here, because it is missing at 0 °C and could not be used for the identification at every temperature. Two tests exist twice at 25 °C, see below. The rules for damaged logs are those of the third protocol. The identification procedure is unchanged.
+
+**Changed after the first freeze, before any score.** The first start stopped at a hole in a pulse test. After that, time, current and counted charge of all 60 drive logs were checked, and nothing else of the held-out ones. Three logs are damaged, all at 25 °C:
+
+| Log at 25 °C | Damage | Decision |
+|---|---|---|
+| UDDS, second run | parts stored in the wrong order, 67 minutes missing | first run used, which is complete |
+| Mixed1 (identification) | 34 minutes missing after 80 s | taken out |
+| HWFET (held out) | 21 minutes missing after 6 s | taken out, by the rule of the third protocol |
+
+In the pulse tests at 10, 25 and 40 °C the log misses the first 2 to 6 minutes of each discharge between two pulses, and at -10 °C 27 minutes of a rest. The charge counter shows a constant current of 1.5 A in them, or none. The reader fills the current from it and marks the voltage as unknown, as for the Samsung cell, where the holes had up to 135 s.
 
 ## Acceptance criteria
 

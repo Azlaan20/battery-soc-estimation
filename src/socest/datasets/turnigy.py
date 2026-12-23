@@ -12,7 +12,7 @@ from pathlib import Path
 from .samsung import SamsungArchive
 
 _NAME = re.compile(r"^[\d-]+_[\d.]+[ _](?P<series>\d+)_(?P<test>.+?)_(?P<t>-?\d+)degC_Turnigy_Graphene\.mat$")
-REPEATED = {("778", "UDDS"), ("787", "HPPC")}  # measured twice at 25 degC; the one within its series is used
+REPEATED = {("780", "UDDS"), ("787", "HPPC")}  # measured twice at 25 degC. The log of this UDDS is damaged
 
 
 class _Folder:
@@ -25,6 +25,10 @@ class _Folder:
 
 class TurnigyArchive(SamsungArchive):
     """The tests in a folder of single files."""
+
+    max_pulse_hole_s = (
+        2000.0  # at 25 and 40 degC the log misses the first 5 minutes of each discharge between two pulses
+    )
 
     def __init__(self, path: str | Path):
         path = Path(path)

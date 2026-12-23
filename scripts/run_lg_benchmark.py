@@ -69,7 +69,8 @@ def identify(conf: dict, pool) -> tuple[ThermalModel, dict]:
         report[str(t)] = [{k: round(float(v), 6) for k, v in vars(p).items() if np.isfinite(v)} for p in levels]
     model, out = ThermalModel(np.array(temps), sets), {"slow_cycle": info, "pulse_levels": report}
     if "refine_on_cycles" in c:  # second protocol
-        cases = [(t, n, conf["dt_s"]) for t in chamber for n in c["refine_on_cycles"]]
+        damaged = c.get("damaged_cycles", [])
+        cases = [(t, n, conf["dt_s"]) for t in chamber for n in c["refine_on_cycles"] if [t, n] not in damaged]
         records = list(pool.map(load_one, cases))
         model, out["refined_on_cycles"] = refine_on_cycles(model, records, [known.get(str(t), q) for t, _, _ in cases])
     return model, out

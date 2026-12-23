@@ -30,6 +30,8 @@ def usable_rows(time: np.ndarray) -> int:
 class SamsungArchive(LGArchive):
     """Random access to the tests inside the published ZIP file, without unpacking it."""
 
+    max_pulse_hole_s = 150.0  # pulse test: longest hole that the charge counter may bridge
+
     def __init__(self, path: str | Path):
         path = Path(path)
         if not path.exists():
@@ -56,7 +58,9 @@ class SamsungArchive(LGArchive):
         rest = {k: v[i + 1] for k, v in m.items()} | {"Time": m["Time"][i] + 0.1, "Current": mean}
         holes = list(zip(m["Time"][i], m["Time"][i + 1]))
         m = {k: np.insert(v, i + 1, rest[k]) for k, v in m.items()}
-        rec = resample(name, m["Time"], -m["Current"], m["Voltage"], m["Battery_Temp_degC"], -m["Ah"], dt, 150.0)
+        rec = resample(
+            name, m["Time"], -m["Current"], m["Voltage"], m["Battery_Temp_degC"], -m["Ah"], dt, self.max_pulse_hole_s
+        )
         for a, b in holes:
             rec.voltage[(rec.t + dt > a) & (rec.t < b)] = np.nan
         return rec

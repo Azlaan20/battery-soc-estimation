@@ -64,7 +64,7 @@ def test_turnigy_names(tmp_path):
     ):
         (tmp_path / n).write_bytes(b"")
     a = TurnigyArchive(tmp_path)
-    assert a.tests(25) == ["UDDS"] and a._files[(25, "UDDS")].startswith("04-19-19_15.19") and a.tests(-10) == ["US06"]
+    assert a.tests(25) == ["UDDS"] and a._files[(25, "UDDS")].startswith("04-19-19_04.10") and a.tests(-10) == ["US06"]
     with pytest.raises(KeyError):
         a.load(0, "US06")
     with pytest.raises(FileNotFoundError, match="download_data"):

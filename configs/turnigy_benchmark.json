@@ -31,14 +31,19 @@
    "UDDS",
    "Mixed1"
   ],
-  "ocv_discharge_share": 1.0
+  "ocv_discharge_share": 1.0,
+  "damaged_cycles": [
+   [
+    25,
+    "Mixed1"
+   ]
+  ]
  },
  "splits": {
   "development": {
    "main": {
     "25": [
-     "UDDS",
-     "Mixed1"
+     "UDDS"
     ],
     "10": [
      "UDDS",
@@ -63,7 +68,6 @@
   "heldout": {
    "main": {
     "25": [
-     "HWFET",
      "LA92",
      "US06",
      "Mixed2",
