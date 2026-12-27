@@ -26,7 +26,7 @@ The full workflow a battery-management-system engineer follows, end to end:
 |---|---|
 | **Goal** | Estimate how full a lithium-ion battery is, which cannot be measured directly |
 | **My role** | Solo project, developed with AI-assisted programming tools |
-| **Result** | Average error 1.24 percentage points on 36 drive cycles of a real cell between -10 and 25 °C. 7 of 9 limits met, the weak point is the cold |
+| **Result** | Average error 1.09 percentage points on a Turnigy cell (all 9 limits met) and 1.24 on a harder Samsung cell (7 of 9 met), both unseen, between -10 and 25 °C. The weak point is the cold |
 | **What I learned** | Kalman filters on a battery model, and automatic tests with GitHub Actions |
 | **Technology stack** | Python, NumPy, SciPy, GitHub Actions |
 
