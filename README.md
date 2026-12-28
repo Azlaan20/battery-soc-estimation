@@ -20,15 +20,11 @@ The full workflow a battery-management-system engineer follows, end to end:
 
 **New in 0.5:** a filter for model errors that last, scored on a fourth cell. It is no improvement, so the filter of 0.4 stays the recommended one.
 
-## At a glance
+## In short
 
-| | |
-|---|---|
-| **Goal** | Estimate how full a lithium-ion battery is, which cannot be measured directly |
-| **My role** | Solo project, developed with AI-assisted programming tools |
-| **Result** | Average error 1.09 percentage points on a Turnigy cell (all 9 limits met) and 1.24 on a harder Samsung cell (7 of 9 met), both unseen, between -10 and 25 °C. The weak point is the cold |
-| **What I learned** | Kalman filters on a battery model, and automatic tests with GitHub Actions |
-| **Technology stack** | Python, NumPy, SciPy, GitHub Actions |
+The charge of a lithium-ion battery cannot be measured directly, so it has to be estimated. Between -10 and 25 °C the average error is 1.09 percentage points on a Turnigy cell (all 9 limits met) and 1.24 on a harder Samsung cell (7 of 9 met). The filter had seen neither cell before. The weak point is the cold.
+
+Solo project in Python (NumPy, SciPy), developed with AI-assisted programming tools. I learned how to put a Kalman filter on a battery model, and how to run tests automatically with GitHub Actions.
 
 ## Results on measured cells
 
