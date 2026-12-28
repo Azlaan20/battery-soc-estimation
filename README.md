@@ -24,7 +24,7 @@ The full workflow a battery-management-system engineer follows, end to end:
 
 The charge of a lithium-ion battery cannot be measured directly, so it has to be estimated. Between -10 and 25 °C the average error is 1.09 percentage points on a Turnigy cell (all 9 limits met) and 1.24 on a harder Samsung cell (7 of 9 met). The filter had seen neither cell before. The weak point is the cold.
 
-Solo project in Python (NumPy, SciPy), developed with AI-assisted programming tools. I learned how to put a Kalman filter on a battery model, and how to run tests automatically with GitHub Actions.
+Written in Python with NumPy and SciPy. I learned how to put a Kalman filter on a battery model, and how to run tests automatically with GitHub Actions.
 
 ## Results on measured cells
 
